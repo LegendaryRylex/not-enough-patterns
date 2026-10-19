@@ -9,6 +9,8 @@ import dev.rylex.nep.hub.HubFilter;
 import dev.rylex.nep.hub.HubRole;
 import dev.rylex.nep.hub.MachineHubMenu;
 import dev.rylex.nep.hub.MachineHubState;
+import dev.rylex.nep.mixin.AbstractContainerScreenAccessor;
+import dev.rylex.nep.mixin.SlotAccessor;
 import dev.rylex.nep.net.HubLinkEditPayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -56,6 +59,12 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private static final int GLYPH_WIDTH = 12;
     private static final int MINIMUM_THUMB = 12;
 
+    private static final int MINIMUM_HEIGHT = 240;
+    private static final int MAXIMUM_EXTRA_ROWS = 8;
+    private static final int BAND_TOP = 40;
+    private static final int BAND_BOTTOM = 190;
+    private static final int COMPACT_SHIFT = 3;
+
     private static final int PANEL_LEFT = 9;
     private static final int PANEL_RIGHT = 207;
     private static final int PANEL_TOP = 20;
@@ -64,14 +73,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private static final int PANEL_VALUE_X = 81;
     private static final int PANEL_HEADER_Y = 24;
     private static final int PANEL_COORDS_Y = 42;
-    private static final int PANEL_ROLE_Y = 56;
-    private static final int PANEL_FACE_Y = 72;
-    private static final int PANEL_PRIORITY_Y = 86;
-    private static final int PANEL_INSERT_LABEL_Y = 104;
-    private static final int PANEL_INSERT_SLOTS_Y = 122;
-    private static final int PANEL_RETURN_LABEL_Y = 146;
-    private static final int PANEL_RETURN_SLOTS_Y = 164;
-    private static final int PANEL_BACK_Y = 186;
+    private static final int INVENTORY_LABEL_GAP = 11;
 
     private static final int CHIP_WIDTH = 108;
     private static final int CHIP_HEIGHT = 12;
@@ -84,6 +86,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private static final int MODE_WIDTH = 36;
     private static final int MODE_X = PANEL_RIGHT - 4 - MODE_WIDTH;
     private static final int BACK_WIDTH = 48;
+    private static final int COMPACT_BACK_X = PANEL_RIGHT - 4 - BACK_WIDTH;
     private static final int FILTER_SLOT = 18;
     private static final int FILTER_X = MachineHubMenu.PLAYER_INVENTORY_X;
 
@@ -103,10 +106,56 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     @Nullable
     private ReadoutButton scanButton;
 
+    private final int[] slotBaseY;
+    private int visibleRows = MachineHubMenu.VISIBLE_ROWS;
+    private int scrollHeight = MachineHubMenu.SCROLL_HEIGHT;
+    private PanelLayout panel = PanelLayout.full(PANEL_BOTTOM);
+    private List<FilterSection> filterSections = filterSections(panel);
+
     public MachineHubScreen(MachineHubMenu menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title, MachineHubMenu.WIDTH, MachineHubMenu.HEIGHT);
         this.inventoryLabelX = MachineHubMenu.PLAYER_INVENTORY_X;
-        this.inventoryLabelY = MachineHubMenu.PLAYER_INVENTORY_Y - 11;
+        this.inventoryLabelY = MachineHubMenu.PLAYER_INVENTORY_Y - INVENTORY_LABEL_GAP;
+        this.slotBaseY = menu.slots.stream().mapToInt(slot -> slot.y).toArray();
+    }
+
+    private record PanelLayout(
+            boolean compact,
+            int bottom,
+            int roleY,
+            int faceY,
+            int priorityY,
+            int insertLabelY,
+            int insertSlotsY,
+            int returnLabelY,
+            int returnSlotsY,
+            int backX,
+            int backY) {
+
+        static PanelLayout full(int bottom) {
+            return new PanelLayout(false, bottom, 56, 72, 86, 104, 122, 146, 164, PANEL_LABEL_X, 186);
+        }
+
+        static PanelLayout compact(int bottom) {
+            return new PanelLayout(true, bottom, 37, 50, 63, 78, 90, 110, 122, COMPACT_BACK_X, PANEL_HEADER_Y - 2);
+        }
+    }
+
+    private void applyLayout() {
+        int tallest = MachineHubMenu.HEIGHT + MAXIMUM_EXTRA_ROWS * MachineHubMenu.ROW_HEIGHT;
+        ((AbstractContainerScreenAccessor) this)
+                .nep$setImageHeight(Math.max(MINIMUM_HEIGHT, Math.min(tallest, height)));
+        int shift = MachineHubMenu.HEIGHT - imageHeight;
+        visibleRows = Math.max(1, (MachineHubMenu.SCROLL_HEIGHT - shift) / MachineHubMenu.ROW_HEIGHT);
+        scrollHeight = visibleRows * MachineHubMenu.ROW_HEIGHT;
+        inventoryLabelY = MachineHubMenu.PLAYER_INVENTORY_Y - INVENTORY_LABEL_GAP - shift;
+        for (int index = 0; index < slotBaseY.length; index++) {
+            ((SlotAccessor) menu.slots.get(index)).nep$setY(slotBaseY[index] - shift);
+        }
+        int bottom = PANEL_BOTTOM - shift;
+        panel = shift > COMPACT_SHIFT ? PanelLayout.compact(bottom) : PanelLayout.full(bottom);
+        filterSections = filterSections(panel);
+        scroll = Math.min(scroll, maxScroll());
     }
 
     public void acceptState(MachineHubState state) {
@@ -128,7 +177,33 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     }
 
     @Override
+    protected void extractPanel(GuiGraphicsExtractor graphics) {
+        int bottomRows = MachineHubMenu.HEIGHT - BAND_BOTTOM;
+        int bandEnd = imageHeight - bottomRows;
+        blitRows(graphics, 0, 0, BAND_TOP);
+        for (int y = BAND_TOP; y < bandEnd; y += BAND_BOTTOM - BAND_TOP) {
+            blitRows(graphics, y, BAND_TOP, Math.min(BAND_BOTTOM - BAND_TOP, bandEnd - y));
+        }
+        blitRows(graphics, bandEnd, BAND_BOTTOM, bottomRows);
+    }
+
+    private void blitRows(GuiGraphicsExtractor graphics, int y, int sheetY, int rows) {
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                leftPos,
+                topPos + y,
+                0.0F,
+                (float) sheetY,
+                imageWidth,
+                rows,
+                256,
+                MachineHubMenu.SHEET_HEIGHT);
+    }
+
+    @Override
     protected void init() {
+        applyLayout();
         super.init();
         resetButtons();
         addHelpButton("nep/machine-hub.md");
@@ -196,19 +271,19 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     }
 
     private int maxScroll() {
-        return Math.max(0, state.entries().size() - MachineHubMenu.VISIBLE_ROWS);
+        return Math.max(0, state.entries().size() - visibleRows);
     }
 
     private int shownRows() {
-        return Math.min(state.entries().size(), MachineHubMenu.VISIBLE_ROWS);
+        return Math.min(state.entries().size(), visibleRows);
     }
 
     private int thumbHeight() {
         int total = state.entries().size();
-        if (total <= MachineHubMenu.VISIBLE_ROWS) {
-            return MachineHubMenu.SCROLL_HEIGHT;
+        if (total <= visibleRows) {
+            return scrollHeight;
         }
-        return Math.max(MINIMUM_THUMB, MachineHubMenu.SCROLL_HEIGHT * MachineHubMenu.VISIBLE_ROWS / total);
+        return Math.max(MINIMUM_THUMB, scrollHeight * visibleRows / total);
     }
 
     private int thumbY() {
@@ -216,7 +291,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         if (max == 0) {
             return MachineHubMenu.ROW_Y;
         }
-        return MachineHubMenu.ROW_Y + (MachineHubMenu.SCROLL_HEIGHT - thumbHeight()) * scroll / max;
+        return MachineHubMenu.ROW_Y + (scrollHeight - thumbHeight()) * scroll / max;
     }
 
     private void scrollTo(double mouseY) {
@@ -224,7 +299,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         if (max == 0) {
             return;
         }
-        int travel = MachineHubMenu.SCROLL_HEIGHT - thumbHeight();
+        int travel = scrollHeight - thumbHeight();
         double top = mouseY - topPos - MachineHubMenu.ROW_Y - thumbHeight() / 2.0;
         scroll = Math.max(0, Math.min(max, (int) Math.round(top / travel * max)));
     }
@@ -238,7 +313,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
             if (clickPanel(entry, mouseX, mouseY, event.button(), event.hasShiftDown())) {
                 return true;
             }
-            if (within(mouseX, mouseY, PANEL_LEFT, PANEL_TOP, PANEL_RIGHT - PANEL_LEFT, PANEL_BOTTOM - PANEL_TOP)) {
+            if (within(mouseX, mouseY, PANEL_LEFT, PANEL_TOP, PANEL_RIGHT - PANEL_LEFT, panel.bottom() - PANEL_TOP)) {
                 return true;
             }
             return super.mouseClicked(event, doubleClick);
@@ -251,7 +326,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                             MachineHubMenu.SCROLL_X,
                             MachineHubMenu.ROW_Y,
                             MachineHubMenu.SCROLL_WIDTH,
-                            MachineHubMenu.SCROLL_HEIGHT)) {
+                            scrollHeight)) {
                 draggingThumb = true;
                 scrollTo(event.y());
                 return true;
@@ -292,62 +367,68 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
             Function<MachineHubState.Entry, HubFilter> filter,
             Predicate<MachineHubState.Entry> used) {}
 
-    private static final FilterSection INSERT_SECTION = new FilterSection(
-            "gui.nep.machine_hub.panel.insert_filter",
-            PANEL_INSERT_LABEL_Y,
-            PANEL_INSERT_SLOTS_Y,
-            HubLinkEditPayload.Action.SET_INSERT_FILTER,
-            HubLinkEditPayload.Action.TOGGLE_INSERT_MODE,
-            MachineHubState.Entry::insertFilter,
-            entry -> entry.role().accepts());
+    private static List<FilterSection> filterSections(PanelLayout layout) {
+        return List.of(
+                new FilterSection(
+                        "gui.nep.machine_hub.panel.insert_filter",
+                        layout.insertLabelY(),
+                        layout.insertSlotsY(),
+                        HubLinkEditPayload.Action.SET_INSERT_FILTER,
+                        HubLinkEditPayload.Action.TOGGLE_INSERT_MODE,
+                        MachineHubState.Entry::insertFilter,
+                        entry -> entry.role().accepts()),
+                new FilterSection(
+                        "gui.nep.machine_hub.panel.return_filter",
+                        layout.returnLabelY(),
+                        layout.returnSlotsY(),
+                        HubLinkEditPayload.Action.SET_RETURN_FILTER,
+                        HubLinkEditPayload.Action.TOGGLE_RETURN_MODE,
+                        MachineHubState.Entry::returnFilter,
+                        entry -> entry.role().provides()));
+    }
 
-    private static final FilterSection RETURN_SECTION = new FilterSection(
-            "gui.nep.machine_hub.panel.return_filter",
-            PANEL_RETURN_LABEL_Y,
-            PANEL_RETURN_SLOTS_Y,
-            HubLinkEditPayload.Action.SET_RETURN_FILTER,
-            HubLinkEditPayload.Action.TOGGLE_RETURN_MODE,
-            MachineHubState.Entry::returnFilter,
-            entry -> entry.role().provides());
+    private PanelTip faceTip() {
+        return new PanelTip(PANEL_VALUE_X, panel.faceY(), CHIP_WIDTH, CHIP_HEIGHT, "gui.nep.machine_hub.face.hint");
+    }
 
-    private static final List<FilterSection> FILTER_SECTIONS = List.of(INSERT_SECTION, RETURN_SECTION);
+    private PanelTip priorityTip() {
+        return new PanelTip(
+                PRIORITY_X, panel.priorityY(), PRIORITY_WIDTH, CHIP_HEIGHT, "gui.nep.machine_hub.priority.hint");
+    }
 
-    private static final PanelTip FACE_TIP =
-            new PanelTip(PANEL_VALUE_X, PANEL_FACE_Y, CHIP_WIDTH, CHIP_HEIGHT, "gui.nep.machine_hub.face.hint");
-    private static final PanelTip PRIORITY_TIP = new PanelTip(
-            PRIORITY_X, PANEL_PRIORITY_Y, PRIORITY_WIDTH, CHIP_HEIGHT, "gui.nep.machine_hub.priority.hint");
-    private static final PanelTip ROLE_TIP =
-            new PanelTip(PANEL_VALUE_X, PANEL_ROLE_Y, CHIP_WIDTH, CHIP_HEIGHT, "gui.nep.machine_hub.role.hint");
+    private PanelTip roleTip() {
+        return new PanelTip(PANEL_VALUE_X, panel.roleY(), CHIP_WIDTH, CHIP_HEIGHT, "gui.nep.machine_hub.role.hint");
+    }
 
     private List<PanelHit> panelHits(MachineHubState.Entry entry, boolean shift) {
         int step = shift ? PRIORITY_FAST_STEP : PRIORITY_STEP;
         List<PanelHit> hits = new ArrayList<>();
-        hits.add(new PanelHit(PANEL_LABEL_X, PANEL_BACK_Y, BACK_WIDTH, CHIP_HEIGHT, () -> panelPos = null));
+        hits.add(new PanelHit(panel.backX(), panel.backY(), BACK_WIDTH, CHIP_HEIGHT, () -> panelPos = null));
         hits.add(new PanelHit(
                 PANEL_VALUE_X,
-                PANEL_ROLE_Y,
+                panel.roleY(),
                 CHIP_WIDTH,
                 CHIP_HEIGHT,
                 () -> sendEdit(HubLinkEditPayload.Action.SET_ROLE, stepRole(entry.role(), shift), null)));
         hits.add(new PanelHit(
                 PANEL_VALUE_X,
-                PANEL_FACE_Y,
+                panel.faceY(),
                 CHIP_WIDTH,
                 CHIP_HEIGHT,
                 () -> sendEdit(HubLinkEditPayload.Action.SET_FACE, stepFace(entry.face(), shift), null)));
         hits.add(new PanelHit(
                 PRIORITY_DOWN_X,
-                PANEL_PRIORITY_Y,
+                panel.priorityY(),
                 STEP_WIDTH,
                 CHIP_HEIGHT,
                 () -> sendEdit(HubLinkEditPayload.Action.SET_PRIORITY, entry.priority() - step, null)));
         hits.add(new PanelHit(
                 PRIORITY_UP_X,
-                PANEL_PRIORITY_Y,
+                panel.priorityY(),
                 STEP_WIDTH,
                 CHIP_HEIGHT,
                 () -> sendEdit(HubLinkEditPayload.Action.SET_PRIORITY, entry.priority() + step, null)));
-        for (FilterSection section : FILTER_SECTIONS) {
+        for (FilterSection section : filterSections) {
             hits.add(new PanelHit(
                     MODE_X, section.labelY(), MODE_WIDTH, CHIP_HEIGHT, () -> sendEdit(section.modeAction(), 0, null)));
         }
@@ -366,7 +447,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                 }
             }
         }
-        for (FilterSection section : FILTER_SECTIONS) {
+        for (FilterSection section : filterSections) {
             int slot = filterSlotAt(mouseX, mouseY, section.slotsY());
             if (slot >= 0) {
                 sendEdit(section.filterAction(), slot, keyFromCursor(button));
@@ -391,7 +472,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
             return List.of();
         }
         List<GhostTarget> targets = new ArrayList<>();
-        for (FilterSection section : FILTER_SECTIONS) {
+        for (FilterSection section : filterSections) {
             addGhostTargets(
                     targets,
                     section.slotsY(),
@@ -462,7 +543,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                         MachineHubMenu.ROW_X,
                         MachineHubMenu.ROW_Y,
                         MachineHubMenu.SCROLL_X + MachineHubMenu.SCROLL_WIDTH - MachineHubMenu.ROW_X,
-                        MachineHubMenu.SCROLL_HEIGHT)) {
+                        scrollHeight)) {
             scroll = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
             return true;
         }
@@ -542,8 +623,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private void drawScrollbar(GuiGraphicsExtractor graphics) {
         int x = MachineHubMenu.SCROLL_X;
         int right = x + MachineHubMenu.SCROLL_WIDTH;
-        graphics.fill(
-                x, MachineHubMenu.ROW_Y, right, MachineHubMenu.ROW_Y + MachineHubMenu.SCROLL_HEIGHT, SCROLL_TRACK);
+        graphics.fill(x, MachineHubMenu.ROW_Y, right, MachineHubMenu.ROW_Y + scrollHeight, SCROLL_TRACK);
         int top = thumbY();
         graphics.fill(x + 1, top, right - 1, top + thumbHeight(), SCROLL_THUMB);
     }
@@ -571,7 +651,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     }
 
     private void drawPanel(GuiGraphicsExtractor graphics, MachineHubState.Entry entry, int mouseX, int mouseY) {
-        graphics.fill(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, PANEL_BOTTOM, PANEL_BACKDROP);
+        graphics.fill(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, panel.bottom(), PANEL_BACKDROP);
 
         if (!entry.icon().isEmpty()) {
             graphics.fakeItem(entry.icon(), PANEL_LABEL_X, PANEL_HEADER_Y - 2);
@@ -579,51 +659,56 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         Component name = entryName(entry);
         graphics.text(
                 font,
-                trim(name, PANEL_RIGHT - PANEL_LABEL_X - 26),
+                trim(name, nameRight() - PANEL_LABEL_X - 26),
                 PANEL_LABEL_X + 20,
                 PANEL_HEADER_Y + 2,
                 READOUT_TEXT,
                 false);
-        BlockPos pos = entry.pos();
-        graphics.text(
-                font,
-                Component.translatable("gui.nep.coords", pos.getX(), pos.getY(), pos.getZ()),
-                PANEL_LABEL_X,
-                PANEL_COORDS_Y,
-                READOUT_DIM,
-                false);
+        if (!panel.compact()) {
+            graphics.text(font, coords(entry), PANEL_LABEL_X, PANEL_COORDS_Y, READOUT_DIM, false);
+        }
 
-        drawLabel(graphics, "gui.nep.machine_hub.panel.role", PANEL_ROLE_Y);
-        drawChip(graphics, PANEL_VALUE_X, PANEL_ROLE_Y, CHIP_WIDTH, entry.role().displayName(), mouseX, mouseY);
-        graphics.text(font, entry.role().glyph(), PANEL_LABEL_X + 48, PANEL_ROLE_Y + 2, READOUT_TEXT, false);
+        drawLabel(graphics, "gui.nep.machine_hub.panel.role", panel.roleY());
+        drawChip(
+                graphics, PANEL_VALUE_X, panel.roleY(), CHIP_WIDTH, entry.role().displayName(), mouseX, mouseY);
+        graphics.text(font, entry.role().glyph(), PANEL_LABEL_X + 48, panel.roleY() + 2, READOUT_TEXT, false);
 
-        drawLabel(graphics, "gui.nep.machine_hub.panel.face", PANEL_FACE_Y);
-        drawChip(graphics, PANEL_VALUE_X, PANEL_FACE_Y, CHIP_WIDTH, faceName(entry.face()), mouseX, mouseY);
+        drawLabel(graphics, "gui.nep.machine_hub.panel.face", panel.faceY());
+        drawChip(graphics, PANEL_VALUE_X, panel.faceY(), CHIP_WIDTH, faceName(entry.face()), mouseX, mouseY);
 
-        drawLabel(graphics, "gui.nep.machine_hub.panel.priority", PANEL_PRIORITY_Y);
-        drawChip(graphics, PRIORITY_DOWN_X, PANEL_PRIORITY_Y, STEP_WIDTH, Component.literal("−"), mouseX, mouseY);
+        drawLabel(graphics, "gui.nep.machine_hub.panel.priority", panel.priorityY());
+        drawChip(graphics, PRIORITY_DOWN_X, panel.priorityY(), STEP_WIDTH, Component.literal("−"), mouseX, mouseY);
         String priority = String.valueOf(entry.priority());
         graphics.text(
                 font,
                 priority,
                 PRIORITY_CENTRE_X - font.width(priority) / 2,
-                PANEL_PRIORITY_Y + 2,
+                panel.priorityY() + 2,
                 READOUT_TEXT,
                 false);
-        drawChip(graphics, PRIORITY_UP_X, PANEL_PRIORITY_Y, STEP_WIDTH, Component.literal("+"), mouseX, mouseY);
+        drawChip(graphics, PRIORITY_UP_X, panel.priorityY(), STEP_WIDTH, Component.literal("+"), mouseX, mouseY);
 
-        for (FilterSection section : FILTER_SECTIONS) {
+        for (FilterSection section : filterSections) {
             drawFilter(graphics, entry, section, mouseX, mouseY);
         }
 
         drawChip(
                 graphics,
-                PANEL_LABEL_X,
-                PANEL_BACK_Y,
+                panel.backX(),
+                panel.backY(),
                 BACK_WIDTH,
                 Component.translatable("gui.nep.machine_hub.panel.back"),
                 mouseX,
                 mouseY);
+    }
+
+    private int nameRight() {
+        return panel.compact() ? panel.backX() + 6 : PANEL_RIGHT;
+    }
+
+    private static Component coords(MachineHubState.Entry entry) {
+        BlockPos pos = entry.pos();
+        return Component.translatable("gui.nep.coords", pos.getX(), pos.getY(), pos.getZ());
     }
 
     private void drawFilter(
@@ -707,10 +792,16 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     }
 
     private void panelTooltips(GuiGraphicsExtractor graphics, MachineHubState.Entry entry, int mouseX, int mouseY) {
-        if (hintTooltip(graphics, FACE_TIP, mouseX, mouseY) || hintTooltip(graphics, PRIORITY_TIP, mouseX, mouseY)) {
+        if (panel.compact()
+                && within(mouseX, mouseY, PANEL_LABEL_X, PANEL_HEADER_Y - 2, nameRight() - 6 - PANEL_LABEL_X, 16)) {
+            graphics.setComponentTooltipForNextFrame(
+                    font, List.of(coords(entry).copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             return;
         }
-        for (FilterSection section : FILTER_SECTIONS) {
+        if (hintTooltip(graphics, faceTip(), mouseX, mouseY) || hintTooltip(graphics, priorityTip(), mouseX, mouseY)) {
+            return;
+        }
+        for (FilterSection section : filterSections) {
             if (filterTooltip(
                     graphics,
                     section.filter().apply(entry),
@@ -721,7 +812,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                 return;
             }
         }
-        hintTooltip(graphics, ROLE_TIP, mouseX, mouseY);
+        hintTooltip(graphics, roleTip(), mouseX, mouseY);
     }
 
     private boolean hintTooltip(GuiGraphicsExtractor graphics, PanelTip tip, int mouseX, int mouseY) {

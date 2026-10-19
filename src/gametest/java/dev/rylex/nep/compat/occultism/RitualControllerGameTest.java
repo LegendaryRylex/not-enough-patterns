@@ -70,6 +70,10 @@ public final class RitualControllerGameTest {
                         "a_ritual_above_the_bound_spirits_tier_is_refused",
                         RitualControllerGameTest::aRitualAboveTheBoundSpiritsTierIsRefused)
                 .add(
+                        "an_idle_controller_shows_the_bowl_it_will_drive",
+                        200,
+                        RitualControllerGameTest::anIdleControllerShowsTheBowlItWillDrive)
+                .add(
                         "a_controller_without_a_book_takes_no_patterns",
                         RitualControllerGameTest::aControllerWithoutABookTakesNoPatterns)
                 .add(
@@ -205,6 +209,15 @@ public final class RitualControllerGameTest {
                 controller.refusal() == RitualControllerBlockEntity.Refusal.TIER_TOO_LOW,
                 "the refusal was " + controller.refusal() + " rather than the spirit's tier");
         helper.succeed();
+    }
+
+    public static void anIdleControllerShowsTheBowlItWillDrive(GameTestHelper helper) {
+        RitualControllerBlockEntity controller = controller(helper, BoundSpirit.Tier.FOLIOT);
+        helper.setBlock(CENTRE, OccultismBlocks.GOLDEN_SACRIFICIAL_BOWL.get().defaultBlockState());
+        BlockPos golden = helper.absolutePos(CENTRE);
+        helper.succeedWhen(() -> helper.assertTrue(
+                golden.equals(controller.bowlPos()),
+                "an idle Controller reported " + controller.bowlPos() + " instead of the golden bowl at " + golden));
     }
 
     public static void aControllerWithoutABookTakesNoPatterns(GameTestHelper helper) {

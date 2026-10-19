@@ -26,6 +26,7 @@
     "GuideBuilderMixin",
     "PatternProviderScreenMixin",
     "ScreenStyleAccessor",
+    "SlotAccessor",
     "WidgetContainerAccessor"
   ],
   "injectors": {

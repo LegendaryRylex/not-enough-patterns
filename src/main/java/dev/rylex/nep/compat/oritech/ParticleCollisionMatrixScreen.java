@@ -7,15 +7,20 @@ import dev.rylex.nep.client.EnergyGauge;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.client.ScreenFormat;
+import dev.rylex.nep.mixin.AbstractContainerScreenAccessor;
+import dev.rylex.nep.mixin.SlotAccessor;
 import dev.rylex.nep.util.MissingStacks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -45,6 +50,25 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
     private static final int ICON_PITCH = 18;
     private static final int ICON_HOVER = 0x40FFFFFF;
 
+    private static final int STRIP_CUT_TOP = 59;
+    private static final int STRIP_CUT_BOTTOM = 85;
+    private static final int TIGHT_HEIGHT = 256;
+    private static final List<Cut> STRIP_CUTS = List.of(new Cut(STRIP_CUT_TOP, STRIP_CUT_BOTTOM));
+    private static final List<Cut> TIGHT_CUTS =
+            List.of(new Cut(STRIP_CUT_TOP, STRIP_CUT_BOTTOM), new Cut(86, 94), new Cut(152, 160));
+    private static final int SIDE_LEFT = -30;
+    private static final int SIDE_TOP = 17;
+    private static final int SIDE_SLOT_X = -24;
+    private static final int SIDE_SLOT_Y = SIDE_TOP + 6;
+    private static final int SIDE_ICON_X = SIDE_SLOT_X + 1;
+    private static final int SIDE_ICONS_Y = SIDE_SLOT_Y + 22;
+    private static final int SIDE_GLOW = 0xFF1AEEFF;
+    private static final int SIDE_RIM = 0xFF07CB99;
+    private static final int SIDE_SHADOW = 0xFF172423;
+    private static final int SIDE_FACE = 0xFF101414;
+    private static final int SLOT_U = 10;
+    private static final int SLOT_V = 64;
+
     private int layoutRevision = -1;
 
     @Nullable
@@ -63,8 +87,135 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
     @Nullable
     private ReadoutButton clearPending;
 
+    private final int[] slotBaseX;
+    private final int[] slotBaseY;
+    private final int coreIndex;
+    private List<Cut> cuts = List.of();
+    private boolean compact;
+    private boolean labelled = true;
+
+    private record Cut(int top, int bottom) {}
+
     public ParticleCollisionMatrixScreen(ParticleCollisionMatrixMenu menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title, ParticleCollisionMatrixMenu.WIDTH, ParticleCollisionMatrixMenu.HEIGHT);
+        this.slotBaseX = menu.slots.stream().mapToInt(slot -> slot.x).toArray();
+        this.slotBaseY = menu.slots.stream().mapToInt(slot -> slot.y).toArray();
+        this.coreIndex = coreIndex();
+    }
+
+    private int coreIndex() {
+        for (int index = 0; index < slotBaseY.length; index++) {
+            if (slotBaseX[index] == ParticleCollisionMatrixMenu.CORE_X
+                    && slotBaseY[index] == ParticleCollisionMatrixMenu.CORE_Y) {
+                return index;
+            }
+        }
+        throw new IllegalStateException("the Particle Collision Matrix menu has no core slot");
+    }
+
+    private void applyLayout() {
+        if (height >= ParticleCollisionMatrixMenu.HEIGHT) {
+            cuts = List.of();
+        } else {
+            cuts = height >= TIGHT_HEIGHT ? STRIP_CUTS : TIGHT_CUTS;
+        }
+        compact = !cuts.isEmpty();
+        labelled = cuts.size() < TIGHT_CUTS.size();
+        ((AbstractContainerScreenAccessor) this).nep$setImageHeight(lift(ParticleCollisionMatrixMenu.HEIGHT));
+        layoutMatrix = null;
+        for (int index = 0; index < slotBaseY.length; index++) {
+            SlotAccessor slot = (SlotAccessor) menu.slots.get(index);
+            if (index == coreIndex) {
+                slot.nep$setX(compact ? SIDE_ICON_X : slotBaseX[index]);
+                slot.nep$setY(compact ? SIDE_SLOT_Y + 1 : slotBaseY[index]);
+            } else {
+                slot.nep$setY(lift(slotBaseY[index]));
+            }
+        }
+    }
+
+    private int lift(int y) {
+        int lifted = y;
+        for (Cut cut : cuts) {
+            if (y >= cut.bottom()) {
+                lifted -= cut.bottom() - cut.top();
+            }
+        }
+        return lifted;
+    }
+
+    @Override
+    public List<Rect2i> extraAreas() {
+        if (!compact) {
+            return List.of();
+        }
+        return List.of(new Rect2i(leftPos + SIDE_LEFT, topPos + SIDE_TOP, -SIDE_LEFT, sideHeight()));
+    }
+
+    private int sideHeight() {
+        int cells = layoutShown + (layoutOverflow > 0 ? 1 : 0);
+        int icons = cells == 0 ? 0 : cells * ICON_PITCH + 2;
+        return SIDE_ICONS_Y - SIDE_TOP - 4 + icons + 6;
+    }
+
+    private int iconX(int index) {
+        return compact ? SIDE_ICON_X : ICON_X + index * ICON_PITCH;
+    }
+
+    private int iconY(int index) {
+        return compact ? SIDE_ICONS_Y + index * ICON_PITCH : ICON_Y;
+    }
+
+    @Override
+    protected void extractPanel(GuiGraphicsExtractor graphics) {
+        if (!compact) {
+            super.extractPanel(graphics);
+            return;
+        }
+        int sheet = sheetHeight();
+        int from = 0;
+        for (Cut cut : cuts) {
+            blitRows(graphics, lift(from), from, cut.top() - from, sheet);
+            from = cut.bottom();
+        }
+        blitRows(graphics, lift(from), from, ParticleCollisionMatrixMenu.HEIGHT - from, sheet);
+        ParticleCollisionMatrixBlockEntity matrix = menu.matrix();
+        if (matrix != null) {
+            refreshLayout(matrix);
+        }
+        int left = leftPos + SIDE_LEFT;
+        int top = topPos + SIDE_TOP;
+        int right = leftPos;
+        int bottom = top + sideHeight();
+        graphics.fill(left, top, right, bottom, SIDE_GLOW);
+        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, SIDE_RIM);
+        graphics.fill(left + 3, top + 3, right - 3, bottom - 3, SIDE_SHADOW);
+        graphics.fill(left + 4, top + 4, right - 4, bottom - 4, SIDE_FACE);
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                leftPos + SIDE_SLOT_X,
+                topPos + SIDE_SLOT_Y,
+                (float) SLOT_U,
+                (float) SLOT_V,
+                18,
+                18,
+                256,
+                sheet);
+    }
+
+    private void blitRows(GuiGraphicsExtractor graphics, int y, int sheetY, int rows, int sheet) {
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                leftPos,
+                topPos + y,
+                0.0F,
+                (float) sheetY,
+                imageWidth,
+                rows,
+                256,
+                sheet);
     }
 
     @Override
@@ -79,6 +230,7 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
 
     @Override
     protected void init() {
+        applyLayout();
         super.init();
         resetButtons();
         addHelpButton("nep/oritech/particle-collision-matrix.md");
@@ -111,25 +263,27 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(
                 font, Component.translatable("gui.nep.particle_collision_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
-        graphics.text(
-                font,
-                Component.translatable("gui.nep.particle_collision_matrix.input"),
-                ParticleCollisionMatrixMenu.INPUT_X,
-                ParticleCollisionMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
-        graphics.text(
-                font,
-                Component.translatable("gui.nep.particle_collision_matrix.output"),
-                ParticleCollisionMatrixMenu.OUTPUT_X,
-                ParticleCollisionMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
+        if (labelled) {
+            graphics.text(
+                    font,
+                    Component.translatable("gui.nep.particle_collision_matrix.input"),
+                    ParticleCollisionMatrixMenu.INPUT_X,
+                    lift(ParticleCollisionMatrixMenu.INPUT_Y - 10),
+                    TITLE_ON_PANEL,
+                    false);
+            graphics.text(
+                    font,
+                    Component.translatable("gui.nep.particle_collision_matrix.output"),
+                    ParticleCollisionMatrixMenu.OUTPUT_X,
+                    lift(ParticleCollisionMatrixMenu.OUTPUT_Y - 10),
+                    TITLE_ON_PANEL,
+                    false);
+        }
         graphics.text(
                 font,
                 Component.translatable("container.inventory"),
                 ParticleCollisionMatrixMenu.INV_X,
-                ParticleCollisionMatrixMenu.INV_Y - 10,
+                lift(ParticleCollisionMatrixMenu.INV_Y - 10),
                 TITLE_ON_PANEL,
                 false);
 
@@ -181,7 +335,7 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
 
         drawProgressBar(graphics, matrix.craftProgress(), BAR_TRACK, CRAFT_FILL);
 
-        EnergyGauge.draw(graphics, GAUGE_X, GAUGE_Y, matrix.storedEnergy(), matrix.energyCapacity());
+        EnergyGauge.draw(graphics, GAUGE_X, lift(GAUGE_Y), matrix.storedEnergy(), matrix.energyCapacity());
     }
 
     private static Component faultLine(
@@ -311,15 +465,20 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
         layoutEntries = List.copyOf(matrix.addonEntries());
         layoutIcons = layoutEntries.stream().map(AddonEntry::stack).toList();
 
-        Component totals = addonBadge(matrix);
+        Component totals = compact ? null : addonBadge(matrix);
         int totalsX = totals == null ? READOUT_RIGHT : READOUT_RIGHT - font.width(totals);
         int needed = layoutEntries.size() * ICON_PITCH - (ICON_PITCH - ICON_SIZE);
         boolean totalsFit = totals != null && ICON_X + needed + 6 <= totalsX;
         layoutTotals = totalsFit ? totals : null;
         layoutTotalsX = totalsX;
 
-        int capacity =
-                totalsFit ? layoutEntries.size() : (READOUT_RIGHT - ICON_X + (ICON_PITCH - ICON_SIZE)) / ICON_PITCH;
+        int capacity;
+        if (compact) {
+            capacity = (imageHeight - SIDE_ICONS_Y - 8) / ICON_PITCH;
+        } else {
+            capacity =
+                    totalsFit ? layoutEntries.size() : (READOUT_RIGHT - ICON_X + (ICON_PITCH - ICON_SIZE)) / ICON_PITCH;
+        }
         if (layoutEntries.size() <= capacity) {
             layoutShown = layoutEntries.size();
             layoutOverflow = 0;
@@ -332,7 +491,7 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
     private int hoveredIcon(int mouseX, int mouseY) {
         int cells = layoutShown + (layoutOverflow > 0 ? 1 : 0);
         for (int i = 0; i < cells; i++) {
-            if (within(mouseX, mouseY, ICON_X + i * ICON_PITCH, ICON_Y, ICON_SIZE, ICON_SIZE)) {
+            if (within(mouseX, mouseY, iconX(i), iconY(i), ICON_SIZE, ICON_SIZE)) {
                 return i;
             }
         }
@@ -343,6 +502,9 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
             GuiGraphicsExtractor graphics, ParticleCollisionMatrixBlockEntity matrix, int mouseX, int mouseY) {
         refreshLayout(matrix);
         if (layoutEntries.isEmpty()) {
+            if (compact) {
+                return;
+            }
             graphics.text(
                     font,
                     Component.translatable("gui.nep.particle_collision_matrix.addons.none"),
@@ -354,16 +516,18 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
         }
         int hovered = hoveredIcon(mouseX, mouseY);
         for (int i = 0; i < layoutShown; i++) {
-            int x = ICON_X + i * ICON_PITCH;
+            int x = iconX(i);
+            int y = iconY(i);
             if (i == hovered) {
-                graphics.fill(x, ICON_Y, x + ICON_SIZE, ICON_Y + ICON_SIZE, ICON_HOVER);
+                graphics.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, ICON_HOVER);
             }
-            graphics.item(layoutIcons.get(i), x, ICON_Y);
+            graphics.item(layoutIcons.get(i), x, y);
         }
         if (layoutOverflow > 0) {
             Component more = Component.translatable("gui.nep.particle_collision_matrix.addons.more", layoutOverflow);
-            int x = ICON_X + layoutShown * ICON_PITCH;
-            graphics.text(font, more, x + (ICON_SIZE - font.width(more)) / 2, STRIP_TEXT_Y, READOUT_TEXT, false);
+            int x = iconX(layoutShown);
+            int y = iconY(layoutShown) + STRIP_TEXT_Y - ICON_Y;
+            graphics.text(font, more, x + (ICON_SIZE - font.width(more)) / 2, y, READOUT_TEXT, false);
         }
         if (layoutTotals != null) {
             graphics.text(font, layoutTotals, layoutTotalsX, STRIP_TEXT_Y, READOUT_TEXT, false);
@@ -496,7 +660,7 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
         if (matrix == null) {
             return;
         }
-        if (within(mouseX, mouseY, GAUGE_X, GAUGE_Y, EnergyGauge.WIDTH, EnergyGauge.HEIGHT)) {
+        if (within(mouseX, mouseY, GAUGE_X, lift(GAUGE_Y), EnergyGauge.WIDTH, EnergyGauge.HEIGHT)) {
             graphics.setComponentTooltipForNextFrame(
                     font,
                     List.of(
@@ -510,13 +674,8 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
                     mouseY);
             return;
         }
-        if (within(
-                        mouseX,
-                        mouseY,
-                        ParticleCollisionMatrixMenu.CORE_X,
-                        ParticleCollisionMatrixMenu.CORE_Y,
-                        ICON_SIZE,
-                        ICON_SIZE)
+        Slot core = menu.slots.get(coreIndex);
+        if (within(mouseX, mouseY, core.x, core.y, ICON_SIZE, ICON_SIZE)
                 && matrix.coreSlot().stack().isEmpty()
                 && menu.getCarried().isEmpty()) {
             graphics.setComponentTooltipForNextFrame(
@@ -529,7 +688,10 @@ public class ParticleCollisionMatrixScreen extends MatrixScreen<ParticleCollisio
                     mouseY);
             return;
         }
-        if (within(mouseX, mouseY, STRIP_LEFT, STRIP_TOP, STRIP_RIGHT - STRIP_LEFT, STRIP_HEIGHT)) {
+        boolean overStrip = compact
+                ? within(mouseX, mouseY, SIDE_LEFT, SIDE_TOP, -SIDE_LEFT, sideHeight())
+                : within(mouseX, mouseY, STRIP_LEFT, STRIP_TOP, STRIP_RIGHT - STRIP_LEFT, STRIP_HEIGHT);
+        if (overStrip) {
             refreshLayout(matrix);
             int hovered = hoveredIcon(mouseX, mouseY);
             List<Component> lines = hovered < 0

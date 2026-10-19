@@ -231,6 +231,9 @@ public class RitualControllerBlockEntity extends BufferedMatrixBlockEntity {
 
         long beat = level.getGameTime() + getBlockPos().hashCode();
         if (Math.floorMod(beat, RESTOCK_INTERVAL) == 0) {
+            if (phase == Phase.IDLE) {
+                bowl(level);
+            }
             if (owed.isEmpty()) {
                 setMissingInputs(List.of());
             } else {

@@ -9,10 +9,13 @@ import dev.rylex.nep.machine.ManualRequirement;
 import dev.rylex.nep.pattern.encoding.EncodedIngredients;
 import dev.rylex.nep.util.Recipes;
 import java.util.List;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -82,6 +85,19 @@ public final class OccultismJeiCompat {
                     registration.addCraftingStation(JeiRecipeTypes.SPIRIT_TRADE, provider);
                 }
             }
+
+            @Override
+            public void addSubtypes(ISubtypeRegistration registration) {
+                registration.registerSubtypeInterpreter(
+                        NepOccultismContent.SPIRIT_INFUSED_BOOK.get(), new BoundSpiritSubtypes());
+            }
         };
+    }
+
+    private static final class BoundSpiritSubtypes implements ISubtypeInterpreter<ItemStack> {
+        @Override
+        public @Nullable Object getSubtypeData(ItemStack stack, UidContext context) {
+            return stack.get(NepOccultismContent.BOUND_SPIRIT.get());
+        }
     }
 }

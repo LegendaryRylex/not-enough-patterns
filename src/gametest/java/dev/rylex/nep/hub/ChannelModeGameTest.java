@@ -99,7 +99,7 @@ public final class ChannelModeGameTest {
     private static void atMode(
             GameTestHelper helper, MachineHubBlockEntity hub, ChannelMode mode, Runnable assertions) {
         helper.startSequence()
-                .thenIdle(20)
+                .thenWaitUntil(() -> node(helper, hub))
                 .thenExecute(() -> force(helper, hub, mode))
                 .thenIdle(40)
                 .thenExecute(assertions)
