@@ -73,7 +73,7 @@ categories:
 
 Oritech's own addon blocks work on the Matrix as they do on any Oritech machine: place one against the top or any of the four sides and it lights up once the Matrix accepts it. The bottom face never takes an addon, so a cable always has somewhere to connect. Extenders reach past the face the same way they do on an Oritech machine, and breaking an addon takes its bonus away again.
 
-* **Speed** shortens the craft. The time becomes `Craft Ticks` times the addon's multiplier, so a Speed Addon at 0.75 turns a 40 tick craft into 30. Oritech speed addons also carry an efficiency penalty, so the craft usually costs more FE, paid over fewer ticks.
+* **Speed** shortens the craft. The time becomes `Craft Ticks` times the addon's multiplier, so a Speed Addon at Oritech's default of 0.5 turns a 40 tick craft into 20. Oritech speed addons also carry an efficiency penalty, so the craft usually costs more FE, paid over fewer ticks.
 * **Efficiency** scales the FE a craft costs by the addon's multiplier. It does not change the time.
 * **Capacitor** and the **Power Bank Addon Extender** raise the buffer's size and how fast it charges, on top of the configured values.
 * **Acceptor** takes FE through its own block and puts it in the same buffer. The Matrix still takes FE on every face without an addon.

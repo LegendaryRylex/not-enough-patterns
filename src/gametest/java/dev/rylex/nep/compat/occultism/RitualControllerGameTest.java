@@ -190,6 +190,16 @@ public final class RitualControllerGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE, batch = BATCH, timeoutTicks = 200)
+    public static void anIdleControllerShowsTheBowlItWillDrive(GameTestHelper helper) {
+        RitualControllerBlockEntity controller = controller(helper, BoundSpirit.Tier.FOLIOT);
+        helper.setBlock(CENTRE, OccultismBlocks.GOLDEN_SACRIFICIAL_BOWL.get().defaultBlockState());
+        BlockPos golden = helper.absolutePos(CENTRE);
+        helper.succeedWhen(() -> helper.assertTrue(
+                golden.equals(controller.bowlPos()),
+                "an idle Controller reported " + controller.bowlPos() + " instead of the golden bowl at " + golden));
+    }
+
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void aControllerWithoutABookTakesNoPatterns(GameTestHelper helper) {
         RitualControllerBlockEntity controller = controller(helper, null);

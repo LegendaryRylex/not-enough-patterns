@@ -24,12 +24,14 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -96,11 +98,17 @@ public final class ArcaneEnchantingMatrixGameTest {
     }
 
     private static Imbuement imbuement(GameTestHelper helper) {
+        return imbuement(helper, holder -> true, "no imbuement recipe with pedestal items could be encoded");
+    }
+
+    private static Imbuement imbuement(
+            GameTestHelper helper, Predicate<RecipeHolder<ImbuementRecipe>> filter, String failure) {
         Level level = helper.getLevel();
         List<RecipeHolder<ImbuementRecipe>> candidates = ArsRecipeResolver.imbuementCandidates(level).stream()
                 .filter(holder -> holder.value().getClass() == ImbuementRecipe.class
                         && holder.id().getNamespace().equals("ars_nouveau")
-                        && !holder.value().getPedestalItems().isEmpty())
+                        && !holder.value().getPedestalItems().isEmpty()
+                        && filter.test(holder))
                 .sorted(Comparator.comparingInt((RecipeHolder<ImbuementRecipe> holder) ->
                                 holder.value().getSource())
                         .thenComparing(holder -> holder.id().toString()))
@@ -125,8 +133,17 @@ public final class ArcaneEnchantingMatrixGameTest {
                         ArsRecipeResolver.toStack(output));
             }
         }
-        helper.fail("no imbuement recipe with pedestal items could be encoded");
+        helper.fail(failure);
         return null;
+    }
+
+    private static boolean leavesARemainder(Ingredient ingredient) {
+        for (ItemStack option : ingredient.getItems()) {
+            if (option.hasCraftingRemainingItem()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ArcaneEnchantingMatrixBlockEntity placeMatrix(GameTestHelper helper) {
@@ -259,7 +276,22 @@ public final class ArcaneEnchantingMatrixGameTest {
     @GameTest(template = TEMPLATE, batch = BATCH, timeoutTicks = 800)
     public static void anImbuementBorrowsItsPedestalItemsAndHandsThemBack(GameTestHelper helper) {
         ArsRecipeResolver.clearCache();
-        Imbuement fixture = imbuement(helper);
+        borrowsAndHandsBack(helper, imbuement(helper));
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH, timeoutTicks = 800)
+    public static void aBucketOnAnImbuementPedestalIsBorrowedAndHandedBack(GameTestHelper helper) {
+        ArsRecipeResolver.clearCache();
+        borrowsAndHandsBack(
+                helper,
+                imbuement(
+                        helper,
+                        holder -> holder.value().getPedestalItems().stream()
+                                .anyMatch(ArcaneEnchantingMatrixGameTest::leavesARemainder),
+                        "no imbuement recipe with a bucket on a pedestal could be encoded"));
+    }
+
+    private static void borrowsAndHandsBack(GameTestHelper helper, Imbuement fixture) {
         ArcaneEnchantingMatrixBlockEntity[] matrix = new ArcaneEnchantingMatrixBlockEntity[1];
         ArsFixtures.poweredNetwork(
                         helper, () -> matrix[0] = placeMatrixAt(helper, ArsFixtures.CONSUMER), fixture.pedestals())

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,6 +39,10 @@ public abstract class MatrixScreen<T extends AbstractContainerMenu> extends Abst
     }
 
     protected abstract void renderReadoutTooltips(GuiGraphics graphics, int mouseX, int mouseY);
+
+    public List<Rect2i> extraAreas() {
+        return List.of();
+    }
 
     protected void resetButtons() {
         buttons.clear();

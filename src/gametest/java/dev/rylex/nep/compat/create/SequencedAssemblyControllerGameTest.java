@@ -251,6 +251,21 @@ public final class SequencedAssemblyControllerGameTest {
     }
 
     @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void aControllerFillingAnAdHocNetworkToEightChannelsReportsNoFault(GameTestHelper helper) {
+        SequencedAssemblyControllerBlockEntity controller = place(helper);
+        BlockPos iface = CONTROLLER.west();
+        helper.setBlock(iface, AEBlocks.INTERFACE.block());
+        helper.setBlock(iface.south(), AEBlocks.CREATIVE_ENERGY_CELL.block());
+        helper.runAfterDelay(60, () -> {
+            helper.assertValueEqual(
+                    controller.buildState().network(),
+                    SequencedAssemblyState.Network.OK,
+                    "the network fault of a controller sharing a powered ad-hoc network with an interface");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
     public static void aControllerOnAnUnpoweredCableReportsNoPower(GameTestHelper helper) {
         SequencedAssemblyControllerBlockEntity controller = place(helper);
         BlockPos cable = CONTROLLER.above();

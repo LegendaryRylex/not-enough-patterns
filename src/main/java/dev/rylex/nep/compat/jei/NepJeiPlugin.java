@@ -3,6 +3,7 @@ package dev.rylex.nep.compat.jei;
 import appeng.menu.me.items.PatternEncodingTermMenu;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.client.MachineHubScreen;
+import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.compat.actuallyadditions.ActuallyAdditionsJeiCompat;
 import dev.rylex.nep.compat.ae2lt.Ae2LtJeiCompat;
 import dev.rylex.nep.compat.ae2wtlib.Ae2WtLibJeiCompat;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -28,8 +30,10 @@ import mezz.jei.api.registration.IIngredientAliasRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.crafting.Recipe;
@@ -112,6 +116,12 @@ public final class NepJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(MachineHubScreen.class, new HubGhostIngredientHandler());
+        registration.addGenericGuiContainerHandler(MatrixScreen.class, new IGuiContainerHandler<MatrixScreen<?>>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(MatrixScreen<?> screen) {
+                return screen.extraAreas();
+            }
+        });
     }
 
     @Override
@@ -143,6 +153,13 @@ public final class NepJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         ConfigJeiVisibility.detach();
+    }
+
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        for (JeiTransferSource source : sources()) {
+            source.addSubtypes(registration);
+        }
     }
 
     @Override

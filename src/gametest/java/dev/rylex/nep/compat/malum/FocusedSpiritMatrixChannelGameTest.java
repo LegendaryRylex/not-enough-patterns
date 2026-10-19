@@ -58,7 +58,7 @@ public final class FocusedSpiritMatrixChannelGameTest {
             String wiring) {
         int demand = NepConfig.malumFocusedSpiritMatrixChannels();
         helper.startSequence()
-                .thenIdle(20)
+                .thenWaitUntil(() -> node(helper, matrix))
                 .thenExecute(
                         () -> ((PathingService) node(helper, matrix).getGrid().getPathingService())
                                 .setForcedChannelMode(mode))

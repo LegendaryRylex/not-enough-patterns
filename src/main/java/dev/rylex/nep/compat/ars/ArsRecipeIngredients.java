@@ -39,7 +39,7 @@ final class ArsRecipeIngredients {
         }
 
         List<List<GenericStack>> inputs = new ArrayList<>(pedestals.size() + 1);
-        if (!addReagent(inputs, recipe.reagent())) {
+        if (!addOptions(inputs, recipe.reagent())) {
             return null;
         }
         inputs.addAll(pedestals);
@@ -100,11 +100,11 @@ final class ArsRecipeIngredients {
         }
 
         List<List<GenericStack>> inputs = new ArrayList<>(pedestals.size() + 1);
-        if (!addReagent(inputs, recipe.getInput())) {
+        if (!addOptions(inputs, recipe.getInput())) {
             return null;
         }
         for (Ingredient ingredient : pedestals) {
-            if (!addPedestal(inputs, ingredient)) {
+            if (!addOptions(inputs, ingredient)) {
                 return null;
             }
         }
@@ -134,7 +134,7 @@ final class ArsRecipeIngredients {
         return List.of(new ManualRequirement(recipe.getInput(), 1, true));
     }
 
-    private static boolean addReagent(List<List<GenericStack>> inputs, Ingredient ingredient) {
+    private static boolean addOptions(List<List<GenericStack>> inputs, Ingredient ingredient) {
         List<AEItemKey> options = IngredientMatching.itemOptions(ingredient);
         if (options.isEmpty()) {
             return false;
