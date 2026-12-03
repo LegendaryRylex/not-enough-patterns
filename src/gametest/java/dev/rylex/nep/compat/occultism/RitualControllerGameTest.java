@@ -12,8 +12,10 @@ import com.klikli_dev.modonomicon.api.multiblock.Multiblock;
 import com.klikli_dev.occultism.common.blockentity.GoldenSacrificialBowlBlockEntity;
 import com.klikli_dev.occultism.crafting.recipe.RitualRecipe;
 import com.klikli_dev.occultism.registry.OccultismBlocks;
+import com.klikli_dev.occultism.registry.OccultismEntities;
 import com.klikli_dev.occultism.registry.OccultismItems;
 import dev.rylex.nep.Nep;
+import dev.rylex.nep.machine.IncidentalComponents;
 import dev.rylex.nep.pattern.RitualPattern;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +35,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.jetbrains.annotations.Nullable;
 
 @GameTestHolder(Nep.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -60,6 +64,14 @@ public final class RitualControllerGameTest {
     private static final ResourceLocation MATRIX = Nep.id("ritual/bound_spirit_matrix");
     private static final ResourceLocation BUDDING_AMETHYST =
             ResourceLocation.fromNamespaceAndPath("occultism", "ritual/misc_budding_amethyst");
+    private static final ResourceLocation SUMMON_CRUSHER =
+            ResourceLocation.fromNamespaceAndPath("occultism", "ritual/summon_foliot_crusher");
+    private static final ResourceLocation SUMMON_LUMBERJACK =
+            ResourceLocation.fromNamespaceAndPath("occultism", "ritual/summon_foliot_lumberjack");
+    private static final ResourceLocation BAT_FAMILIAR =
+            ResourceLocation.fromNamespaceAndPath("occultism", "ritual/familiar_bat");
+    private static final ResourceLocation RANDOM_ANIMAL =
+            ResourceLocation.fromNamespaceAndPath("occultism", "ritual/possess_random_animal_common");
     private static final TagKey<EntityType<?>> PIGS =
             TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", "pigs"));
 
@@ -139,6 +151,15 @@ public final class RitualControllerGameTest {
         return false;
     }
 
+    private static boolean outputHoldsStack(RitualControllerBlockEntity controller, ItemStack expected) {
+        for (int slot = 0; slot < controller.getOutputBuffer().getSlots(); slot++) {
+            if (ItemStack.isSameItemSameComponents(controller.getOutputBuffer().getStackInSlot(slot), expected)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static ItemStack soulGem(EntityType<?> held) {
         ItemStack gem = new ItemStack(OccultismItems.SOUL_GEM_ITEM.get());
         CompoundTag entity = new CompoundTag();
@@ -169,6 +190,108 @@ public final class RitualControllerGameTest {
                             "the golden bowl is still running a ritual");
                 })
                 .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH, timeoutTicks = 1600)
+    public static void controllerSummonsASpiritForAFlameOfAutomation(GameTestHelper helper) {
+        pentacle(helper, SUMMON_CRUSHER);
+        RitualControllerBlockEntity controller = controller(helper, BoundSpirit.Tier.MARID);
+        RecipeHolder<RitualRecipe> summon = OccultismRituals.byId(helper.getLevel(), SUMMON_CRUSHER);
+        helper.assertTrue(summon != null, "the foliot crusher summoning is not loaded");
+        ItemStack flame = OccultismRituals.output(summon.value(), helper.getLevel());
+        helper.assertTrue(
+                flame.is(OccultismItems.FLAME_AUTOMATION.get()),
+                "a summoning ritual did not promise a Flame of Automation");
+        List<ItemStack> inputs = List.of(
+                new ItemStack(OccultismItems.BOOK_OF_BINDING_BOUND_FOLIOT.get()),
+                new ItemStack(Items.IRON_INGOT),
+                new ItemStack(Items.GOLD_INGOT),
+                new ItemStack(Items.COPPER_INGOT),
+                new ItemStack(OccultismItems.SILVER_INGOT.get()));
+        helper.startSequence()
+                .thenIdle(BOOT_TICKS)
+                .thenExecute(() -> helper.assertTrue(
+                        push(helper, SUMMON_CRUSHER, inputs, flame),
+                        "the Controller refused a summoning pattern; refusal " + controller.refusal()))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        outputHoldsStack(controller, flame),
+                        "the Controller has not collected the Flame of Automation yet; stall " + controller.stall()
+                                + ", refusal " + controller.refusal()))
+                .thenExecute(() -> {
+                    helper.assertTrue(controller.pendingJobs() == 0, "the finished summoning is still owed");
+                    helper.assertEntityPresent(OccultismEntities.FOLIOT.get());
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH, timeoutTicks = 1600)
+    public static void aBookOfCallingFromAGoldenBowlGoesToTheNetwork(GameTestHelper helper) {
+        summonLumberjack(helper, null);
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH, timeoutTicks = 400)
+    public static void aBookOfCallingFromAChaliceGoesToTheNetwork(GameTestHelper helper) {
+        summonLumberjack(helper, OccultismBlocks.ELDRITCH_CHALICE.get());
+    }
+
+    private static void summonLumberjack(GameTestHelper helper, @Nullable Block centre) {
+        pentacle(helper, SUMMON_LUMBERJACK);
+        if (centre != null) {
+            helper.setBlock(CENTRE, centre);
+        }
+        RitualControllerBlockEntity controller = controller(helper, BoundSpirit.Tier.MARID);
+        RecipeHolder<RitualRecipe> summon = OccultismRituals.byId(helper.getLevel(), SUMMON_LUMBERJACK);
+        helper.assertTrue(summon != null, "the foliot lumberjack summoning is not loaded");
+        ItemStack flame = OccultismRituals.output(summon.value(), helper.getLevel());
+        List<ItemStack> inputs = new ArrayList<>();
+        inputs.add(new ItemStack(OccultismItems.BOOK_OF_BINDING_BOUND_FOLIOT.get()));
+        for (Ingredient ingredient : summon.value().getIngredients()) {
+            inputs.add(ingredient.getItems()[0].copyWithCount(1));
+        }
+        helper.startSequence()
+                .thenIdle(BOOT_TICKS)
+                .thenExecute(() -> helper.assertTrue(
+                        push(helper, SUMMON_LUMBERJACK, inputs, flame),
+                        "the Controller refused the lumberjack summoning; refusal " + controller.refusal()))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        outputHoldsStack(controller, flame),
+                        "the Controller has not collected the Flame of Automation yet; stall " + controller.stall()))
+                .thenExecute(() -> {
+                    helper.assertTrue(
+                            controller.heldExtras().stream()
+                                    .anyMatch(
+                                            stack -> stack.is(OccultismItems.BOOK_OF_CALLING_FOLIOT_LUMBERJACK.get())),
+                            "the Book of Calling did not reach the Controller; it holds " + controller.heldExtras());
+                    helper.assertItemEntityNotPresent(OccultismItems.BOOK_OF_CALLING_FOLIOT_LUMBERJACK.get());
+                    helper.assertEntityPresent(OccultismEntities.FOLIOT.get());
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void flamesOfTwoSummoningsStayApart(GameTestHelper helper) {
+        RecipeHolder<RitualRecipe> crusher = OccultismRituals.byId(helper.getLevel(), SUMMON_CRUSHER);
+        RecipeHolder<RitualRecipe> smelter = OccultismRituals.byId(
+                helper.getLevel(), ResourceLocation.fromNamespaceAndPath("occultism", "ritual/summon_foliot_smelter"));
+        helper.assertTrue(crusher != null && smelter != null, "the foliot summonings are not loaded");
+        AEItemKey crusherFlame = AEItemKey.of(OccultismRituals.output(crusher.value(), helper.getLevel()));
+        AEItemKey smelterFlame = AEItemKey.of(OccultismRituals.output(smelter.value(), helper.getLevel()));
+        helper.assertFalse(crusherFlame.equals(smelterFlame), "two summonings promised the same flame");
+        helper.assertFalse(
+                IncidentalComponents.equivalent(crusherFlame, smelterFlame),
+                "the flames of two summonings were treated as the same item");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void familiarsAndItemUseRitualsStayUnpatternable(GameTestHelper helper) {
+        for (ResourceLocation id : List.of(BAT_FAMILIAR, RANDOM_ANIMAL)) {
+            RecipeHolder<RitualRecipe> holder = OccultismRituals.byId(helper.getLevel(), id);
+            helper.assertTrue(holder != null, id + " is not loaded");
+            helper.assertFalse(
+                    OccultismRituals.patternable(holder.value(), helper.getLevel()), id + " was offered as a pattern");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, batch = BATCH)

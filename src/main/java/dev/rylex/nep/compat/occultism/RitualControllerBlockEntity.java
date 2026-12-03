@@ -325,7 +325,7 @@ public class RitualControllerBlockEntity extends BufferedMatrixBlockEntity {
         if (OccultismRituals.tierOf(recipe) > spirit.tier().level()) {
             return Stall.TIER_TOO_LOW;
         }
-        ItemStack result = recipe.getResultItem(level.registryAccess());
+        ItemStack result = OccultismRituals.output(recipe, level);
         if (!fitsInOutput(result)) {
             return Stall.OUTPUT_FULL;
         }
@@ -388,7 +388,8 @@ public class RitualControllerBlockEntity extends BufferedMatrixBlockEntity {
             placed.add(new Placed(bowl.getBlockPos().immutable(), unit.copy()));
         }
         ItemStack activation = units.get(0).copy();
-        FakePlayer ritualist = FakePlayerFactory.get((ServerLevel) level, PROFILE);
+        FakePlayer ritualist =
+                OccultismRituals.summons(recipe) ? null : FakePlayerFactory.get((ServerLevel) level, PROFILE);
         if (!recipe.getRitual().isValid(level, goldenPos, golden, ritualist, activation, recipe.getIngredients())) {
             discardPlaced(level);
             return Stall.CONDITIONS;
@@ -509,13 +510,35 @@ public class RitualControllerBlockEntity extends BufferedMatrixBlockEntity {
         ritualDuration = recipe.getDuration();
     }
 
-    boolean receiveResult(BlockPos bowl, ItemStack result) {
-        if (phase != Phase.RUNNING || !bowl.equals(bowlPos) || !received.isEmpty()) {
+    boolean receiveResult(BlockPos bowl, ItemStack result, boolean aboveBowl) {
+        if (phase != Phase.RUNNING || !bowl.equals(bowlPos)) {
+            return false;
+        }
+        ItemStack summoned = summonedOutput();
+        if (aboveBowl && summoned == null) {
+            return false;
+        }
+        if (summoned != null && !ItemStack.isSameItemSameComponents(summoned, result)) {
+            extras.add(result);
+            setChanged();
+            return true;
+        }
+        if (!received.isEmpty()) {
             return false;
         }
         received = result;
         setChanged();
         return true;
+    }
+
+    @Nullable
+    private ItemStack summonedOutput() {
+        Level level = getLevel();
+        RecipeHolder<RitualRecipe> holder =
+                level == null || repairJob ? null : OccultismRituals.byId(level, activeRecipe);
+        return holder == null || !OccultismRituals.summons(holder.value())
+                ? null
+                : OccultismRituals.output(holder.value(), level);
     }
 
     private void finishRitual(Level level) {
@@ -840,6 +863,10 @@ public class RitualControllerBlockEntity extends BufferedMatrixBlockEntity {
 
     ItemStackHandler book() {
         return book;
+    }
+
+    List<ItemStack> heldExtras() {
+        return List.copyOf(extras);
     }
 
     @Nullable

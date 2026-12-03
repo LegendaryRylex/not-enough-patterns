@@ -2,6 +2,7 @@ package dev.rylex.nep.compat.occultism;
 
 import appeng.api.AECapabilities;
 import com.klikli_dev.occultism.registry.OccultismDataComponents;
+import com.klikli_dev.occultism.registry.OccultismItems;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.guide.NepModules;
 import dev.rylex.nep.machine.IncidentalComponents;
@@ -33,6 +34,7 @@ public final class OccultismCompat {
 
     private static void commonSetup(FMLCommonSetupEvent event) {
         IncidentalComponents.register(OccultismDataComponents.SPIRIT_NAME.get());
+        IncidentalComponents.meaningfulOn(OccultismItems.FLAME_AUTOMATION.get());
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

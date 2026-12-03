@@ -15,7 +15,7 @@ item_ids:
 
   <ItemImage id="nep:ritual_controller" scale="2"/>
 
-  Runs Occultism's crafting rituals for ME auto-crafting on a pentacle you drew. It lays the ingredients into the sacrificial bowls, starts the ritual at the golden bowl, and sends the result back to the Pattern Provider that ordered it.
+  Runs Occultism's crafting and summoning rituals for ME auto-crafting on a pentacle you drew. It lays the ingredients into the sacrificial bowls, starts the ritual at the golden bowl, and sends the result back to the Pattern Provider that ordered it.
 </Column>
 
 <Recipe id="nep:module_status/ritual_controller"/>
@@ -30,7 +30,7 @@ item_ids:
 
 <ItemImage id="minecraft:air" scale="0.25"/>
 
-The Controller is bound in a ritual on Occultism's foliot crafting pentacle, started with a bound Book of Binding for a foliot. The bowls hold an ME Pattern Provider, a Golden Sacrificial Bowl, an Engineering Processor, a Spirit Attuned Gem and two silver ingots. The recipe viewer shows the ritual in full.
+The Controller is bound in a ritual on Occultism's foliot crafting pentacle, started with a bound Book of Binding for a foliot. The bowls hold an ME Pattern Provider, a Golden Sacrificial Bowl, an Engineering Processor, a Spirit Attuned Gem and two iesnium ingots. The recipe viewer shows the ritual in full.
 
 <ItemImage id="minecraft:air" scale="0.5"/>
 
@@ -62,9 +62,9 @@ The book's spirit decides which pentacles the Controller may use, and how fast i
 
 | Spirit | Pentacles | Speed |
 |---|---|---|
-| Foliot | Foliot crafting | Normal |
-| Djinni | Up to djinni crafting, and Osorin's Unbound Calling | Faster |
-| Afrit | Up to afrit crafting | Faster still |
+| Foliot | Foliot crafting, summoning and possession | Normal |
+| Djinni | Up to djinni, and Osorin's Unbound Calling | Faster |
+| Afrit | Up to afrit, unbound afrit included | Faster still |
 | Marid | Every pentacle, Ronaza's Contact included | Fastest |
 
 Each tier above foliot adds <nep:ConfigValue name="ritualControllerTierSpeed"/> percent to the ritual's pace. A pattern for a stronger pentacle than the book allows is refused.
@@ -81,7 +81,9 @@ The ritual still spends its own Book of Binding, as it does when you start it by
 
 <ItemImage id="minecraft:air" scale="0.25"/>
 
-* Open a Pattern Encoding Terminal, pick a ritual in JEI and press **+**. Crafting, spirit-named, miner spirit and upgrade rituals all encode. Summoning, possession and familiar rituals have no item to make and stay out.
+* Open a Pattern Encoding Terminal, pick a ritual in JEI and press **+**. Crafting, spirit-named, miner spirit and upgrade rituals all encode, and so do summoning, possession and wild spirit rituals.
+* A summoning pattern's output is that ritual's <ItemLink id="occultism:flame_of_automation"/>, named after the ritual. The creature appears at the golden bowl as it does when you start the ritual by hand, and the flame goes back to the network as proof the summoning ran. A Book of Calling the ritual hands out goes into ME storage.
+* Familiar rituals stay out, since a familiar needs a player to bond with, and so do rituals that ask you to use an item during the ritual.
 * The pattern's ingredients are the activation item and everything that goes in the bowls.
 * A bound Book of Binding carries a random spirit name. A pattern accepts any book of the right kind, whatever its name, and AE2 jobs waiting on a named item, such as a satchel or a miner spirit, accept it under any name too.
 

@@ -3,7 +3,9 @@ package dev.rylex.nep.compat.occultism;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import com.klikli_dev.occultism.crafting.recipe.RitualRecipe;
+import com.klikli_dev.occultism.registry.OccultismItems;
 import com.klikli_dev.occultism.registry.OccultismRecipes;
+import com.klikli_dev.occultism.util.ItemNBTUtil;
 import dev.rylex.nep.pattern.InputSubstitution;
 import dev.rylex.nep.pattern.encoding.EncodedIngredients;
 import java.util.ArrayList;
@@ -30,13 +32,27 @@ final class OccultismRituals {
             occultism("craft_miner_spirit"),
             occultism("upgrade"));
 
-    private static final Map<ResourceLocation, Integer> PENTACLE_TIERS = Map.of(
-            occultism("craft_foliot"), 1,
-            occultism("craft_djinni"), 2,
-            occultism("contact_wild_spirit"), 2,
-            occultism("craft_afrit"), 3,
-            occultism("craft_marid"), 4,
-            occultism("contact_eldritch_spirit"), 4);
+    private static final Set<ResourceLocation> SUMMON_TYPES =
+            Set.of(occultism("summon"), occultism("summon_wild"), occultism("summon_spirit_with_job"));
+
+    private static final Map<ResourceLocation, Integer> PENTACLE_TIERS = Map.ofEntries(
+            Map.entry(occultism("craft_foliot"), 1),
+            Map.entry(occultism("summon_foliot"), 1),
+            Map.entry(occultism("possess_foliot"), 1),
+            Map.entry(occultism("craft_djinni"), 2),
+            Map.entry(occultism("summon_djinni"), 2),
+            Map.entry(occultism("possess_djinni"), 2),
+            Map.entry(occultism("contact_wild_spirit"), 2),
+            Map.entry(occultism("craft_afrit"), 3),
+            Map.entry(occultism("summon_afrit"), 3),
+            Map.entry(occultism("possess_afrit"), 3),
+            Map.entry(occultism("summon_unbound_afrit"), 3),
+            Map.entry(occultism("possess_unbound_afrit"), 3),
+            Map.entry(occultism("craft_marid"), 4),
+            Map.entry(occultism("summon_marid"), 4),
+            Map.entry(occultism("possess_marid"), 4),
+            Map.entry(occultism("summon_unbound_marid"), 4),
+            Map.entry(occultism("contact_eldritch_spirit"), 4));
 
     private static final int UNKNOWN_PENTACLE_TIER = 4;
     private static final int MAX_UNITS = 64;
@@ -48,9 +64,28 @@ final class OccultismRituals {
     }
 
     static boolean patternable(RitualRecipe recipe, Level level) {
-        return PATTERN_TYPES.contains(recipe.getRitualType())
-                && !recipe.requiresItemUse()
-                && !recipe.getResultItem(level.registryAccess()).isEmpty();
+        if (recipe.requiresItemUse()) {
+            return false;
+        }
+        return summons(recipe)
+                || (PATTERN_TYPES.contains(recipe.getRitualType())
+                        && !recipe.getResultItem(level.registryAccess()).isEmpty());
+    }
+
+    static boolean summons(RitualRecipe recipe) {
+        return SUMMON_TYPES.contains(recipe.getRitualType());
+    }
+
+    static ItemStack output(RitualRecipe recipe, Level level) {
+        return summons(recipe) ? flame(recipe) : recipe.getResultItem(level.registryAccess());
+    }
+
+    /** Built exactly as Occultism's summon rituals build the Flame of Automation they drop on finishing, so the two stacks compare equal. */
+    private static ItemStack flame(RitualRecipe recipe) {
+        ItemStack flame = OccultismItems.FLAME_AUTOMATION.toStack();
+        ItemNBTUtil.setBoundSpiritName(
+                flame, recipe.getRitualDummy().toString().substring(2).replace("occultism:ritual_dummy/", ""));
+        return flame;
     }
 
     static boolean repairs(RitualRecipe recipe) {
@@ -104,8 +139,11 @@ final class OccultismRituals {
         if (!patternable(recipe, level) || !(result.what() instanceof AEItemKey resultKey)) {
             return null;
         }
-        ItemStack expected = recipe.getResultItem(level.registryAccess());
+        ItemStack expected = output(recipe, level);
         if (resultKey.getItem() != expected.getItem() || result.amount() != expected.getCount()) {
+            return null;
+        }
+        if (summons(recipe) && !resultKey.equals(AEItemKey.of(expected))) {
             return null;
         }
         List<ItemStack> units = new ArrayList<>();
@@ -175,7 +213,7 @@ final class OccultismRituals {
                 return null;
             }
         }
-        GenericStack result = GenericStack.fromItemStack(recipe.getResultItem(level.registryAccess()));
+        GenericStack result = GenericStack.fromItemStack(output(recipe, level));
         return result == null ? null : new EncodedIngredients(inputs, List.of(result));
     }
 
