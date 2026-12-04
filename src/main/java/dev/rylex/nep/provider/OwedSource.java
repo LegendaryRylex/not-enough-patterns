@@ -32,7 +32,8 @@ public sealed interface OwedSource {
             StackImportStrategy items =
                     StackWorldBehaviors.createImportFacade(level, from, face, type -> type == AEKeyType.items());
             StackImportStrategy fluids = new OwedFluidImport(level, from, face);
-            return context -> items.transfer(context) | fluids.transfer(context);
+            StackImportStrategy machine = MachineImports.adjacent(level, from);
+            return context -> items.transfer(context) | fluids.transfer(context) | machine.transfer(context);
         }
 
         @Override

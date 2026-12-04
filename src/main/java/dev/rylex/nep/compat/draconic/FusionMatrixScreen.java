@@ -7,6 +7,7 @@ import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.NepIcons;
 import dev.rylex.nep.client.EnergyGauge;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.client.RetainedHighlight;
@@ -30,7 +31,8 @@ public class FusionMatrixScreen extends MatrixScreen<FusionMatrixMenu> {
     private static final String OUTPUT_FULL_HINT = "gui.nep.fusion_matrix.stall.output_full.hint";
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/fusion_matrix.png");
 
-    private static final int TITLE_ON_PANEL = 0x3A2E1C;
+    private static final String SCREEN = "fusion_matrix";
+    private static final int TITLE_ON_PANEL = 0xE6DDC6;
     private static final int READOUT_TEXT = 0xF2E8D0;
     private static final int READOUT_DIM = 0xC8A882;
 
@@ -39,7 +41,7 @@ public class FusionMatrixScreen extends MatrixScreen<FusionMatrixMenu> {
     private static final int CRAFT_FILL = 0xFFB020;
 
     private static final int GAUGE_X = 152;
-    private static final int GAUGE_Y = 73;
+    private static final int GAUGE_Y = 63;
 
     private static final int UPGRADE_TIP_X = FusionMatrixMenu.UPGRADE_X;
     private static final int UPGRADE_TIP_Y = FusionMatrixMenu.UPGRADE_Y;
@@ -110,27 +112,21 @@ public class FusionMatrixScreen extends MatrixScreen<FusionMatrixMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, Component.translatable("gui.nep.fusion_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
-        graphics.drawString(
-                font,
-                Component.translatable("gui.nep.fusion_matrix.input"),
-                FusionMatrixMenu.INPUT_X,
-                FusionMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
+        int labelColour = GuiTheme.label(SCREEN, TITLE_ON_PANEL);
+        graphics.drawString(font, Component.translatable("gui.nep.fusion_matrix.title"), 8, 7, labelColour, false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.fusion_matrix.output"),
                 FusionMatrixMenu.OUTPUT_X,
-                FusionMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
+                FusionMatrixMenu.OUTPUT_Y - 11,
+                labelColour,
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 FusionMatrixMenu.INV_X,
-                FusionMatrixMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                FusionMatrixMenu.INV_Y - 11,
+                labelColour,
                 false);
 
         FusionMatrixBlockEntity matrix = menu.matrix();
@@ -138,13 +134,15 @@ public class FusionMatrixScreen extends MatrixScreen<FusionMatrixMenu> {
             return;
         }
 
+        int text = GuiTheme.readout(SCREEN, READOUT_TEXT);
+        int dim = GuiTheme.colour(SCREEN, "readout_dim", READOUT_DIM);
         Component status = statusLine(matrix);
         graphics.drawString(font, status, READOUT_X, LINE_ONE_Y, statusColour(matrix), false);
         drawTrailing(graphics, coresLine(matrix), LINE_ONE_Y, READOUT_X + font.width(status), coresColour(matrix));
 
         ItemStack making = matrix.activeResult();
         Component craftingLabel = Component.translatable("gui.nep.fusion_matrix.crafting");
-        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, READOUT_DIM, false);
+        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, dim, false);
         int craftingX = READOUT_X + font.width(craftingLabel) + 4;
         long queued = matrix.pendingJobs();
         Component queuedText =
@@ -154,10 +152,9 @@ public class FusionMatrixScreen extends MatrixScreen<FusionMatrixMenu> {
                 ? Component.translatable("gui.nep.fusion_matrix.crafting.idle")
                 : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
-        graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+        graphics.drawString(font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? dim : text, false);
         if (queued > 0) {
-            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
+            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), dim);
         }
 
         Component energyLine = making.isEmpty()
@@ -169,13 +166,13 @@ public class FusionMatrixScreen extends MatrixScreen<FusionMatrixMenu> {
                         "gui.nep.fusion_matrix.charge_line",
                         ScreenFormat.format(matrix.chargedEnergy()),
                         ScreenFormat.format(matrix.chargeCost()));
-        graphics.drawString(font, energyLine, READOUT_X, LINE_THREE_Y, READOUT_DIM, false);
+        graphics.drawString(font, energyLine, READOUT_X, LINE_THREE_Y, dim, false);
         drawTrailing(
                 graphics,
                 Component.translatable("gui.nep.fusion_matrix.craft_time", matrix.craftTicks()),
                 LINE_THREE_Y,
                 READOUT_X + font.width(energyLine),
-                READOUT_DIM);
+                dim);
 
         graphics.fill(BAR_X, BAR_Y, BAR_X + barWidth(), BAR_Y + BAR_HEIGHT, 0xFF000000 | BAR_TRACK);
         int filled = Math.round(barWidth() * clamp01(matrix.craftProgress()));

@@ -61,6 +61,7 @@ public abstract class RecipePattern implements NepPattern {
         requirePositive(encoded.inputs(), "Pattern has an empty ingredient");
         requirePositive(encoded.retained(), "Pattern has an empty kept ingredient");
         requirePositive(encoded.worn(), "Pattern has an empty worn ingredient");
+        requirePositive(encoded.byproducts(), "Pattern has an empty byproduct");
 
         this.recipe = encoded.recipe();
         this.consumed = PatternContents.condense(adapt(encoded.inputs(), adapt));
@@ -81,7 +82,10 @@ public abstract class RecipePattern implements NepPattern {
         for (GenericStack tool : worn) {
             inputs[slot++] = new PatternInput(tool.what(), tool.amount(), true, true, substitution);
         }
-        this.outputs = List.of(adapt.apply(encoded.result()));
+        List<GenericStack> produced = new ArrayList<>(1 + encoded.byproducts().size());
+        produced.add(adapt.apply(encoded.result()));
+        produced.addAll(adapt(encoded.byproducts(), adapt));
+        this.outputs = List.copyOf(produced);
     }
 
     private static void requirePositive(List<GenericStack> stacks, String message) {
@@ -140,11 +144,28 @@ public abstract class RecipePattern implements NepPattern {
             List<GenericStack> retained,
             List<GenericStack> worn,
             GenericStack result) {
+        return encode(item, component, recipe, inputs, retained, worn, result, List.of());
+    }
+
+    protected static ItemStack encode(
+            Item item,
+            DataComponentType<EncodedRecipePattern> component,
+            ResourceLocation recipe,
+            List<GenericStack> inputs,
+            List<GenericStack> retained,
+            List<GenericStack> worn,
+            GenericStack result,
+            List<GenericStack> byproducts) {
         ItemStack stack = new ItemStack(item);
         stack.set(
                 component,
                 new EncodedRecipePattern(
-                        recipe, List.copyOf(inputs), List.copyOf(retained), List.copyOf(worn), result));
+                        recipe,
+                        List.copyOf(inputs),
+                        List.copyOf(retained),
+                        List.copyOf(worn),
+                        result,
+                        List.copyOf(byproducts)));
         return stack;
     }
 

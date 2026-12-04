@@ -3,6 +3,7 @@ package dev.rylex.nep.compat.occultism;
 import appeng.api.stacks.GenericStack;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.compat.occultism.RitualControllerBlockEntity.Phase;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,12 +27,34 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/ritual_controller.png");
     private static final String KEY = "gui.nep.ritual_controller.";
 
-    private static final int TITLE_ON_PANEL = 0x2A2433;
-    private static final int READOUT_TEXT = 0xEAF7E6;
-    private static final int READOUT_DIM = 0xA9C2A4;
+    private static final String THEME = "ritual_controller";
+    private static final int TEXT_X = 14;
+    private static final int ROW_ONE = 23;
+    private static final int ROW_TWO = 33;
+    private static final int ROW_THREE = 43;
+    private static final int BUTTON_Y = 5;
+    private static final int BAR_TOP = 53;
+    private static final int BAR_THICK = 2;
 
-    private static final int BAR_TRACK = 0x16301A;
-    private static final int RITUAL_FILL = 0x6BE07A;
+    private static int labelColour() {
+        return GuiTheme.label(THEME, 0x2A2433);
+    }
+
+    private static int textColour() {
+        return GuiTheme.readout(THEME, 0xEAF7E6);
+    }
+
+    private static int dimColour() {
+        return GuiTheme.colour(THEME, "readout_dim", 0xA9C2A4);
+    }
+
+    private static int barTrack() {
+        return GuiTheme.colour(THEME, "bar_track", 0x16301A);
+    }
+
+    private static int ritualFill() {
+        return GuiTheme.colour(THEME, "bar_fill", 0x6BE07A);
+    }
 
     @Nullable
     private ReadoutButton clearPending;
@@ -47,6 +71,21 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
     @Override
     protected ResourceLocation texture() {
         return TEXTURE;
+    }
+
+    @Override
+    protected int readoutRight() {
+        return imageWidth - TEXT_X;
+    }
+
+    @Override
+    protected void drawProgressBar(GuiGraphics graphics, float progress, int track, int fill) {
+        int width = readoutRight() - TEXT_X;
+        graphics.fill(TEXT_X, BAR_TOP, TEXT_X + width, BAR_TOP + BAR_THICK, 0xFF000000 | track);
+        int filled = Math.round(width * clamp01(progress));
+        if (filled > 0) {
+            graphics.fill(TEXT_X, BAR_TOP, TEXT_X + filled, BAR_TOP + BAR_THICK, 0xFF000000 | fill);
+        }
     }
 
     @Override
@@ -72,6 +111,15 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
                 KEY + "repair",
                 KEY + "repair.hint",
                 () -> sendButton(RitualControllerMenu.BUTTON_TOGGLE_REPAIR));
+        seatButtons();
+    }
+
+    private void seatButtons() {
+        for (GuiEventListener child : children()) {
+            if (child instanceof ReadoutButton button) {
+                button.setY(topPos + BUTTON_Y);
+            }
+        }
     }
 
     @Override
@@ -90,27 +138,27 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, Component.translatable(KEY + "title"), 8, 7, TITLE_ON_PANEL, false);
+        graphics.drawString(font, Component.translatable(KEY + "title"), 8, 7, labelColour(), false);
         graphics.drawString(
                 font,
                 Component.translatable(KEY + "input"),
                 RitualControllerMenu.INPUT_X,
-                RitualControllerMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
+                RitualControllerMenu.INPUT_Y - 11,
+                labelColour(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable(KEY + "output"),
                 RitualControllerMenu.OUTPUT_X,
-                RitualControllerMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
+                RitualControllerMenu.OUTPUT_Y - 11,
+                labelColour(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 RitualControllerMenu.INV_X,
-                RitualControllerMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                RitualControllerMenu.INV_Y - 11,
+                labelColour(),
                 false);
 
         RitualControllerBlockEntity controller = menu.controller();
@@ -119,13 +167,13 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
         }
 
         Component status = statusLine(controller);
-        graphics.drawString(font, status, READOUT_X, LINE_ONE_Y, statusColour(controller), false);
-        drawTrailing(graphics, spiritLine(controller), LINE_ONE_Y, READOUT_X + font.width(status), READOUT_DIM);
+        graphics.drawString(font, status, TEXT_X, ROW_ONE, statusColour(controller), false);
+        drawTrailing(graphics, spiritLine(controller), ROW_ONE, TEXT_X + font.width(status), dimColour());
 
         ItemStack making = controller.activeResult();
         Component craftingLabel = Component.translatable(KEY + (controller.repairing() ? "repairing" : "crafting"));
-        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, READOUT_DIM, false);
-        int craftingX = READOUT_X + font.width(craftingLabel) + 4;
+        graphics.drawString(font, craftingLabel, TEXT_X, ROW_TWO, dimColour(), false);
+        int craftingX = TEXT_X + font.width(craftingLabel) + 4;
         long queued = controller.pendingJobs();
         Component queuedText = queued > 0 ? Component.translatable(KEY + "queued", queued) : Component.empty();
         int nameLimit = readoutRight() - craftingX - (queued > 0 ? font.width(queuedText) + 6 : 0);
@@ -133,20 +181,20 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
                 making.isEmpty() ? Component.translatable(KEY + "crafting.idle") : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
         graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+                font, craftingText, craftingX, ROW_TWO, making.isEmpty() ? dimColour() : textColour(), false);
         if (queued > 0) {
-            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
+            drawTrailing(graphics, queuedText, ROW_TWO, craftingX + font.width(craftingText), dimColour());
         }
 
         Component bowl = bowlLine(controller);
-        graphics.drawString(font, bowl, READOUT_X, LINE_THREE_Y, READOUT_DIM, false);
+        graphics.drawString(font, bowl, TEXT_X, ROW_THREE, dimColour(), false);
         drawTrailing(
                 graphics,
                 Component.translatable(KEY + (controller.repairEnabled() ? "repair.on" : "repair.off")),
-                LINE_THREE_Y,
-                READOUT_X + font.width(bowl),
-                READOUT_DIM);
-        drawProgressBar(graphics, controller.craftProgress(), BAR_TRACK, RITUAL_FILL);
+                ROW_THREE,
+                TEXT_X + font.width(bowl),
+                dimColour());
+        drawProgressBar(graphics, controller.craftProgress(), barTrack(), ritualFill());
     }
 
     private static Component spiritLine(RitualControllerBlockEntity controller) {
@@ -250,13 +298,13 @@ public class RitualControllerScreen extends MatrixScreen<RitualControllerMenu> {
                 || !controller.missingInputs().isEmpty()) {
             return READOUT_WARN;
         }
-        return controller.phase() == Phase.IDLE ? READOUT_DIM : READOUT_TEXT;
+        return controller.phase() == Phase.IDLE ? dimColour() : textColour();
     }
 
     @Override
     protected void renderReadoutTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
         RitualControllerBlockEntity controller = menu.controller();
-        if (controller == null || !within(mouseX, mouseY, READOUT_X, LINE_ONE_Y, barWidth(), READOUT_HEIGHT)) {
+        if (controller == null || !within(mouseX, mouseY, TEXT_X, ROW_ONE - 1, barWidth(), READOUT_HEIGHT)) {
             return;
         }
         List<Component> lines = new ArrayList<>();

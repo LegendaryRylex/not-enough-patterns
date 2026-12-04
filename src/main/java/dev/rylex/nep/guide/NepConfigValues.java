@@ -69,6 +69,15 @@ public final class NepConfigValues {
         values.put("particleCollisionMatrixChannels", NepConfig::oritechMatrixChannels);
         values.put("particleCollisionControllerChannels", NepConfig::oritechControllerChannels);
         values.put("particleCollisionControllerLinkRange", NepConfig::oritechControllerLinkRange);
+        values.put("pneumaticcraftControllerChannels", NepConfig::pneumaticcraftControllerChannels);
+        values.put("pneumaticcraftControllerLinkRange", NepConfig::pneumaticcraftControllerLinkRange);
+        values.put("pneumaticcraftMatrixChannels", NepConfig::pneumaticcraftMatrixChannels);
+        values.put("pneumaticcraftMatrixCraftTicks", NepConfig::pneumaticcraftMatrixCraftTicks);
+        values.put("pneumaticcraftMatrixChamberAir", NepConfig::pneumaticcraftMatrixChamberAir);
+        values.put("pneumaticcraftMatrixPcbAir", NepConfig::pneumaticcraftMatrixPcbAir);
+        values.put("pneumaticcraftMatrixEtchingSlots", NepConfig::pneumaticcraftMatrixEtchingSlots);
+        values.put("pneumaticcraftMatrixUvExposure", NepConfig::pneumaticcraftMatrixUvExposure);
+        values.put("pneumaticcraftMatrixTankCapacity", NepConfig::pneumaticcraftMatrixTankCapacity);
         return Collections.unmodifiableMap(values);
     }
 }

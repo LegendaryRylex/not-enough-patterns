@@ -16,19 +16,19 @@ public class RitualControllerMenu extends MachineMenu {
     static final int BUTTON_CLEAR_BUFFER = 3;
     static final int BUTTON_TOGGLE_REPAIR = 5;
 
-    static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int WIDTH = 240;
+    static final int HEIGHT = 220;
 
     static final int INPUT_X = 8;
-    static final int INPUT_Y = 72;
+    static final int INPUT_Y = 70;
     static final int INPUT_COLUMNS = 7;
     static final int INPUT_ROWS = 3;
-    static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
-    static final int INV_X = 8;
-    static final int INV_Y = 172;
-    static final int BOOK_X = 152;
-    static final int BOOK_Y = 72;
+    static final int OUTPUT_X = 182;
+    static final int OUTPUT_Y = 70;
+    static final int INV_X = 39;
+    static final int INV_Y = 138;
+    static final int BOOK_X = 149;
+    static final int BOOK_Y = 89;
 
     private static final int BOOK_SLOT =
             RitualControllerBlockEntity.INPUT_SLOTS + RitualControllerBlockEntity.OUTPUT_SLOTS;
@@ -68,7 +68,7 @@ public class RitualControllerMenu extends MachineMenu {
                 ? controller.getOutputBuffer()
                 : new ItemStackHandler(RitualControllerBlockEntity.OUTPUT_SLOTS);
         for (int col = 0; col < RitualControllerBlockEntity.OUTPUT_SLOTS; col++) {
-            addSlot(new MachineSlot(output, col, OUTPUT_X + col * 18, OUTPUT_Y) {
+            addSlot(new MachineSlot(output, col, OUTPUT_X + (col % 3) * 18, OUTPUT_Y + (col / 3) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;

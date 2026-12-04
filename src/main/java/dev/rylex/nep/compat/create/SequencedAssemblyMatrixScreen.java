@@ -24,7 +24,12 @@ public class SequencedAssemblyMatrixScreen extends AssemblyReadoutScreen<Sequenc
     private static final int READOUT_DIM = 0x8C8577;
     private static final int BAR_TRACK = 0x2E271C;
     private static final int BAR_FILL = 0xE8C64B;
-    private static final int READOUT_RIGHT = SequencedAssemblyMatrixMenu.WIDTH - 12;
+    private static final int READOUT_RIGHT = 214;
+
+    @Override
+    protected String themeId() {
+        return "sequenced_assembly_matrix";
+    }
 
     private List<MakingEntry> makingEntries = List.of();
 
@@ -124,25 +129,25 @@ public class SequencedAssemblyMatrixScreen extends AssemblyReadoutScreen<Sequenc
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         clearHotspots();
         graphics.drawString(
-                font, Component.translatable("gui.nep.sequenced_assembly_matrix.title"), 8, 6, PANEL_TEXT, false);
+                font, Component.translatable("gui.nep.sequenced_assembly_matrix.title"), 8, 4, titleText(), false);
 
         SequencedAssemblyMatrixBlockEntity matrix = menu.matrix();
         int flags = matrix == null ? 0 : matrix.statusFlags();
 
         Component status = MatrixReadout.status(flags, makingEntries.isEmpty());
-        graphics.drawString(font, status, 12, 21, MatrixReadout.faulted(flags) ? READOUT_FAULT : READOUT_TEXT, false);
+        graphics.drawString(font, status, 12, 25, MatrixReadout.faulted(flags) ? READOUT_FAULT : readoutText(), false);
         addStatusHotspot(matrix, flags, status);
-        drawTrailing(graphics, meDrainText(matrix), 21, 12 + font.width(status), READOUT_DIM);
+        drawTrailing(graphics, meDrainText(matrix), 25, 12 + font.width(status), READOUT_DIM);
         drawMakingRow(
                 graphics,
                 Component.translatable("gui.nep.sequenced_assembly_matrix.making"),
                 Component.translatable("gui.nep.sequenced_assembly_matrix.making.idle"),
-                30,
+                35,
                 READOUT_RIGHT,
                 makingEntries);
         Component speed = speedText(matrix);
-        graphics.drawString(font, speed, 12, 46, READOUT_DIM, false);
-        drawTrailing(graphics, stressText(matrix), 46, 12 + font.width(speed), READOUT_DIM);
+        graphics.drawString(font, speed, 12, 53, READOUT_DIM, false);
+        drawTrailing(graphics, stressText(matrix), 53, 12 + font.width(speed), READOUT_DIM);
         drawProgress(graphics, matrix);
         if (matrix != null) {
             addTankHotspots(this::tankFluid, tankCapacity(), "gui.nep.sequenced_assembly_matrix");
@@ -164,22 +169,22 @@ public class SequencedAssemblyMatrixScreen extends AssemblyReadoutScreen<Sequenc
                 font,
                 Component.translatable("gui.nep.sequenced_assembly_matrix.input"),
                 SequencedAssemblyMatrixMenu.INPUT_X,
-                SequencedAssemblyMatrixMenu.INPUT_Y - 10,
-                PANEL_TEXT,
+                SequencedAssemblyMatrixMenu.INPUT_Y - 11,
+                panelText(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.sequenced_assembly_matrix.output"),
                 SequencedAssemblyMatrixMenu.OUTPUT_X,
-                SequencedAssemblyMatrixMenu.OUTPUT_Y - 10,
-                PANEL_TEXT,
+                SequencedAssemblyMatrixMenu.OUTPUT_Y - 11,
+                panelText(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 SequencedAssemblyMatrixMenu.INV_X,
-                SequencedAssemblyMatrixMenu.INV_Y - 10,
-                PANEL_TEXT,
+                SequencedAssemblyMatrixMenu.INV_Y - 11,
+                panelText(),
                 false);
     }
 
@@ -193,7 +198,7 @@ public class SequencedAssemblyMatrixScreen extends AssemblyReadoutScreen<Sequenc
         if (!blocked && !starved && !noEnergy) {
             return;
         }
-        addHotspot(12, 21, font.width(status), font.lineHeight, () -> {
+        addHotspot(12, 25, font.width(status), font.lineHeight, () -> {
             List<Component> lines = new ArrayList<>();
             if (blocked) {
                 lines.add(Component.translatable("gui.nep.sequenced_assembly_matrix.status.output_blocked.hint")
@@ -245,12 +250,12 @@ public class SequencedAssemblyMatrixScreen extends AssemblyReadoutScreen<Sequenc
     private void drawProgress(GuiGraphics graphics, @Nullable SequencedAssemblyMatrixBlockEntity matrix) {
         int left = 12;
         int right = READOUT_RIGHT;
-        graphics.fill(left, 55, right, 57, 0xFF000000 | BAR_TRACK);
+        graphics.fill(left, 63, right, 66, 0xFF000000 | BAR_TRACK);
         float progress = matrix == null ? 0.0F : matrix.craftProgress();
         if (progress <= 0.0F) {
             return;
         }
         int filled = Math.max(1, Math.round((right - left) * Math.min(1.0F, progress)));
-        graphics.fill(left, 55, left + filled, 57, 0xFF000000 | BAR_FILL);
+        graphics.fill(left, 63, left + filled, 66, 0xFF000000 | BAR_FILL);
     }
 }

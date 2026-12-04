@@ -30,14 +30,14 @@ public class RitualConductorMenu extends MachineMenu {
     public static final int COARSE_STEP = 60;
 
     public static final int WIDTH = 256;
-    public static final int HEIGHT = 264;
+    public static final int HEIGHT = 240;
 
     public static final int HEADER_Y = 22;
 
     public static final int ROW_X = 9;
     public static final int ROW_Y = 36;
     public static final int ROW_HEIGHT = 14;
-    public static final int VISIBLE_ROWS = 9;
+    public static final int VISIBLE_ROWS = 8;
     public static final int ROW_WIDTH = 114;
     public static final int SCROLL_X = 125;
     public static final int SCROLL_WIDTH = 4;
@@ -46,17 +46,17 @@ public class RitualConductorMenu extends MachineMenu {
     public static final int PANE_X = 138;
     public static final int PANE_RIGHT = 247;
     public static final int CARD_Y = 37;
-    public static final int SETTING_Y = 62;
-    public static final int SETTING_HEIGHT = 12;
+    public static final int SETTING_Y = 60;
+    public static final int SETTING_HEIGHT = 10;
 
-    public static final int AUGMENT_LABEL_Y = 114;
-    public static final int AUGMENT_X = 138;
-    public static final int AUGMENT_Y = 124;
+    public static final int AUGMENT_LABEL_Y = 103;
+    public static final int AUGMENT_X = 139;
+    public static final int AUGMENT_Y = 114;
     public static final int AUGMENT_SIZE = 18;
     public static final int AUGMENT_COLUMNS = 6;
 
     public static final int INVENTORY_X = 47;
-    public static final int INVENTORY_Y = 182;
+    public static final int INVENTORY_Y = 155;
 
     private static final int STATE_INTERVAL = 5;
 

@@ -63,7 +63,15 @@ class ModuleStatusTest {
             "oritech",
             "particle_collision",
             "particle_collision_matrix",
-            "particle_collision_controller");
+            "particle_collision_controller",
+            "pneumaticcraft",
+            "thermopneumatic_processing",
+            "fluid_mixing",
+            "refining",
+            "assembly_line",
+            "pressure_chamber_controller",
+            "amadron_controller",
+            "pressure_matrix");
 
     @Test
     void everyModuleHasAStatusRecipe() {

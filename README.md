@@ -6,18 +6,19 @@ Pattern providers only cope with machines shaped like a furnace: items in, items
 
 ## Supported Mods
 
-| Mod                  | 1.21.1 | 26.1.2 | Processes                                                   |
-| -------------------- | :----: | :----: | ----------------------------------------------------------- |
-| Actually Additions   |   ✅   |   ❌   | Empowering, Atomic Reconstruction                           |
-| Apothic Enchanting   |   ✅   |   ✅   | Enchantment Infusion                                        |
-| Ars Nouveau          |   ✅   |   ❌   | Enchanting Apparatus, Imbuement Chamber, Rituals            |
-| Compact Crafting     |   ✅   |   ❌   | Miniaturization                                             |
-| Create               |   ✅   |   ❌   | Mechanical Crafting, Deploying, Filling, Sequenced Assembly |
-| Draconic Evolution   |   ✅   |   ❌   | Fusion Crafting                                             |
-| Malum                |   ✅   |   ❌   | Spirit Infusion, Spirit Focusing                            |
-| Mystical Agriculture |   ✅   |   ✅   | Infusion, Awakening                                         |
-| Occultism            |   ✅   |   ✅   | Spirit Fire, Crushing, Crystallizing, Rituals               |
-| Oritech              |   ✅   |   ✅   | Particle Collision                                          |
+| Mod                  | 1.21.1 | 26.1.2 | Processes                                                                                                 |
+| -------------------- | :----: | :----: | --------------------------------------------------------------------------------------------------------- |
+| Actually Additions   |   ✅   |   ❌   | Empowering, Atomic Reconstruction                                                                         |
+| Apothic Enchanting   |   ✅   |   ✅   | Enchantment Infusion                                                                                      |
+| Ars Nouveau          |   ✅   |   ❌   | Enchanting Apparatus, Imbuement Chamber, Rituals                                                          |
+| Compact Crafting     |   ✅   |   ❌   | Miniaturization                                                                                           |
+| Create               |   ✅   |   ❌   | Mechanical Crafting, Deploying, Filling, Sequenced Assembly                                               |
+| Draconic Evolution   |   ✅   |   ❌   | Fusion Crafting                                                                                           |
+| Malum                |   ✅   |   ❌   | Spirit Infusion, Spirit Focusing                                                                          |
+| Mystical Agriculture |   ✅   |   ✅   | Infusion, Awakening                                                                                       |
+| Occultism            |   ✅   |   ✅   | Spirit Fire, Crushing, Crystallizing, Rituals                                                             |
+| Oritech              |   ✅   |   ✅   | Particle Collision                                                                                        |
+| PneumaticCraft       |   ✅   |   ❌   | Thermopneumatic Processing, Fluid Mixing, Refining, Pressure Chamber, Assembly Line, Amadron, PCB Etching |
 
 Look a recipe up in JEI, hit the **+** button at a Pattern Encoding Terminal, and the right pattern comes back with the ingredients already worked out.
 
@@ -28,13 +29,13 @@ Full EMI support is postponed until NEP's full 1.0 release, until then I'll be a
 ## Added Content
 
 *   **Import Card** — Allows a pattern provider to collect its own results, tracked per pattern and per side, so it never takes anything that it shouldn't. Also fits the pattern providers from Advanced AE, ExtendedAE, and MEGA Cells.
-*   **Machine Hub** — Presents several separate inventories to a pattern provider as one so a multiblock machine can push items and fluids to individual blocks at once. Targets can be linked with the Hub Linker or found by the Hub's own scan.
+*   **Machine Hub** — Presents several separate inventories to a pattern provider as one so a multiblock machine can push items and fluids to individual blocks at once. Targets can be linked with the Linker or found by the Hub's own scan.
 *   **Controllers** — Manages a whole multi-step or multi-block process under one single block, moving items to where they need to go, then back into your system once the craft is finished.
 *   **Matrices** — One-block late-game solutions that replace an entire multiblock process line, like Create's Sequenced Assembly.
 
 ## Airships
 
-Every block NEP adds works aboard a **Sable** sub-level, which is what Create: Aeronautics builds its ships from. Screens stay open while the deck moves under you, the Sequenced Assembly Linker draws its overlay on the ship rather than where the sub-level is parked, and assembling a ship around a machine no longer duplicates what it was holding. Links have to stay on one sub-level: a controller cannot drive a machine that is on a different ship, or on the ground below it.
+Every block NEP adds works aboard a **Sable** sub-level, which is what Create: Aeronautics builds its ships from. Screens stay open while the deck moves under you, the Linker draws its Sequenced Assembly overlay on the ship rather than where the sub-level is parked, and assembling a ship around a machine no longer duplicates what it was holding. Links have to stay on one sub-level: a controller cannot drive a machine that is on a different ship, or on the ground below it.
 
 Sable is optional. NEP reaches it through Sable Companion, which Sable ships with itself, so nothing changes on installs without it.
 
@@ -61,4 +62,3 @@ NEP is built with pack devs in mind: `nep-server.toml` is fully modular. Every i
 | Farming For Blockheads | Market Trades                                   |
 | Iron's Spellbooks      | Alchemist Cauldron                              |
 | Mekanism               | Metallurgic Infuser                             |
-| Pneumaticcraft         | Pressure Chamber, Heat Crafting                 |

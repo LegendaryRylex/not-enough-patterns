@@ -18,13 +18,6 @@ public final class ReadoutButton extends AbstractButton {
     private static final int GLYPH_SIZE = 8;
     private static final int GLYPH_INSET = BEVEL + (SIZE - BEVEL - 1 - GLYPH_SIZE) / 2;
 
-    private static final int SHADOW = 0xFF2E271C;
-    private static final int FACE = 0xFF8A8172;
-    private static final int FACE_HOVER = 0xFFB09A72;
-    private static final int HIGHLIGHT = 0xFFE6DDC6;
-    private static final int GLYPH = 0xFF3A2E1C;
-    private static final int GLYPH_HOVER = 0xFF8C2A2A;
-
     private Component glyph;
     private final Runnable action;
     private int pressGlow;
@@ -63,14 +56,21 @@ public final class ReadoutButton extends AbstractButton {
                         || pressGlow > 0
                         || (isFocused()
                                 && Minecraft.getInstance().getLastInputType().isKeyboard()));
-        graphics.fill(left, top, right, bottom, SHADOW);
-        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, lit ? FACE_HOVER : FACE);
-        graphics.fill(left + 1, top + 1, right - 1, top + 2, HIGHLIGHT);
-        graphics.fill(left + 1, top + 1, left + 2, bottom - 1, HIGHLIGHT);
+        GuiTheme.ButtonColours colours = GuiTheme.buttons();
+        graphics.fill(left, top, right, bottom, colours.shadow());
+        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, lit ? colours.faceHover() : colours.face());
+        graphics.fill(left + 1, top + 1, right - 1, top + 2, colours.highlight());
+        graphics.fill(left + 1, top + 1, left + 2, bottom - 1, colours.highlight());
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, glyph, left + GLYPH_INSET, top + GLYPH_INSET, lit ? GLYPH_HOVER : GLYPH, false);
+        graphics.drawString(
+                font,
+                glyph,
+                left + GLYPH_INSET,
+                top + GLYPH_INSET,
+                lit ? colours.glyphHover() : colours.glyph(),
+                false);
         if (!active) {
-            graphics.fill(left + 1, top + 1, right - 1, bottom - 1, 0x80CBBE9E);
+            graphics.fill(left + 1, top + 1, right - 1, bottom - 1, colours.disabledOverlay());
         }
     }
 

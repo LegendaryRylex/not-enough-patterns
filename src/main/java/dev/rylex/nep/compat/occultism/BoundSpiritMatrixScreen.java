@@ -3,6 +3,7 @@ package dev.rylex.nep.compat.occultism;
 import appeng.api.stacks.GenericStack;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.util.MissingStacks;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,12 +22,34 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
 
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/bound_spirit_matrix.png");
 
-    private static final int TITLE_ON_PANEL = 0x3A2E1C;
-    private static final int READOUT_TEXT = 0xF2E8D0;
-    private static final int READOUT_DIM = 0xC8A882;
+    private static final String THEME = "bound_spirit_matrix";
+    private static final int TEXT_X = 14;
+    private static final int ROW_ONE = 23;
+    private static final int ROW_TWO = 33;
+    private static final int ROW_THREE = 43;
+    private static final int BUTTON_Y = 5;
+    private static final int BAR_TOP = 53;
+    private static final int BAR_THICK = 2;
 
-    private static final int BAR_TRACK = 0x18300A;
-    private static final int CRAFT_FILL = 0x9BE03F;
+    private static int labelColour() {
+        return GuiTheme.label(THEME, 0xF0F2F6);
+    }
+
+    private static int textColour() {
+        return GuiTheme.readout(THEME, 0xF2E8D0);
+    }
+
+    private static int dimColour() {
+        return GuiTheme.colour(THEME, "readout_dim", 0xC8A882);
+    }
+
+    private static int barTrack() {
+        return GuiTheme.colour(THEME, "bar_track", 0x18300A);
+    }
+
+    private static int craftFill() {
+        return GuiTheme.colour(THEME, "bar_fill", 0x9BE03F);
+    }
 
     @Nullable
     private ReadoutButton clearPending;
@@ -39,6 +63,21 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
     @Override
     protected ResourceLocation texture() {
         return TEXTURE;
+    }
+
+    @Override
+    protected int readoutRight() {
+        return imageWidth - TEXT_X;
+    }
+
+    @Override
+    protected void drawProgressBar(GuiGraphics graphics, float progress, int track, int fill) {
+        int width = readoutRight() - TEXT_X;
+        graphics.fill(TEXT_X, BAR_TOP, TEXT_X + width, BAR_TOP + BAR_THICK, 0xFF000000 | track);
+        int filled = Math.round(width * clamp01(progress));
+        if (filled > 0) {
+            graphics.fill(TEXT_X, BAR_TOP, TEXT_X + filled, BAR_TOP + BAR_THICK, 0xFF000000 | fill);
+        }
     }
 
     @Override
@@ -58,6 +97,15 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
                 "gui.nep.clear_buffer",
                 "gui.nep.clear_buffer.hint",
                 () -> sendButton(BoundSpiritMatrixMenu.BUTTON_CLEAR_BUFFER));
+        seatButtons();
+    }
+
+    private void seatButtons() {
+        for (GuiEventListener child : children()) {
+            if (child instanceof ReadoutButton button) {
+                button.setY(topPos + BUTTON_Y);
+            }
+        }
     }
 
     @Override
@@ -74,27 +122,20 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(
-                font, Component.translatable("gui.nep.bound_spirit_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
+                font, Component.translatable("gui.nep.bound_spirit_matrix.title"), 8, 7, labelColour(), false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.bound_spirit_matrix.input"),
                 BoundSpiritMatrixMenu.INPUT_X,
-                BoundSpiritMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
-        graphics.drawString(
-                font,
-                Component.translatable("gui.nep.bound_spirit_matrix.output"),
-                BoundSpiritMatrixMenu.OUTPUT_X,
-                BoundSpiritMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
+                BoundSpiritMatrixMenu.INPUT_Y - 11,
+                labelColour(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 BoundSpiritMatrixMenu.INV_X,
-                BoundSpiritMatrixMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                BoundSpiritMatrixMenu.INV_Y - 11,
+                labelColour(),
                 false);
 
         BoundSpiritMatrixBlockEntity matrix = menu.matrix();
@@ -102,12 +143,12 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
             return;
         }
 
-        graphics.drawString(font, statusLine(matrix), READOUT_X, LINE_ONE_Y, statusColour(matrix), false);
+        graphics.drawString(font, statusLine(matrix), TEXT_X, ROW_ONE, statusColour(matrix), false);
 
         ItemStack making = matrix.activeResult();
         Component craftingLabel = Component.translatable("gui.nep.bound_spirit_matrix.crafting");
-        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, READOUT_DIM, false);
-        int craftingX = READOUT_X + font.width(craftingLabel) + 4;
+        graphics.drawString(font, craftingLabel, TEXT_X, ROW_TWO, dimColour(), false);
+        int craftingX = TEXT_X + font.width(craftingLabel) + 4;
         long queued = matrix.pendingJobs();
         Component queuedText =
                 queued > 0 ? Component.translatable("gui.nep.bound_spirit_matrix.queued", queued) : Component.empty();
@@ -117,9 +158,9 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
                 : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
         graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+                font, craftingText, craftingX, ROW_TWO, making.isEmpty() ? dimColour() : textColour(), false);
         if (queued > 0) {
-            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
+            drawTrailing(graphics, queuedText, ROW_TWO, craftingX + font.width(craftingText), dimColour());
         }
 
         Component workLine = Component.translatable(
@@ -129,17 +170,17 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
                                 : "gui.nep.bound_spirit_matrix.work.idle")
                         : "gui.nep.bound_spirit_matrix.work."
                                 + matrix.activeKind().id());
-        graphics.drawString(font, workLine, READOUT_X, LINE_THREE_Y, READOUT_DIM, false);
+        graphics.drawString(font, workLine, TEXT_X, ROW_THREE, dimColour(), false);
         if (!making.isEmpty()) {
             drawTrailing(
                     graphics,
                     Component.translatable("gui.nep.bound_spirit_matrix.craft_time", matrix.craftTicks()),
-                    LINE_THREE_Y,
-                    READOUT_X + font.width(workLine),
-                    READOUT_DIM);
+                    ROW_THREE,
+                    TEXT_X + font.width(workLine),
+                    dimColour());
         }
 
-        drawProgressBar(graphics, matrix.craftProgress(), BAR_TRACK, CRAFT_FILL);
+        drawProgressBar(graphics, matrix.craftProgress(), barTrack(), craftFill());
     }
 
     private static Component faultLine(
@@ -240,7 +281,7 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
         if (faulted(matrix)) {
             return READOUT_WARN;
         }
-        return matrix.activeResult().isEmpty() ? READOUT_DIM : READOUT_TEXT;
+        return matrix.activeResult().isEmpty() ? dimColour() : textColour();
     }
 
     @Override
@@ -259,7 +300,7 @@ public class BoundSpiritMatrixScreen extends MatrixScreen<BoundSpiritMatrixMenu>
                         mouseY)) {
             return;
         }
-        if (!within(mouseX, mouseY, READOUT_X, LINE_ONE_Y, barWidth(), READOUT_HEIGHT)) {
+        if (!within(mouseX, mouseY, TEXT_X, ROW_ONE - 1, barWidth(), READOUT_HEIGHT)) {
             return;
         }
         List<Component> lines = new ArrayList<>();

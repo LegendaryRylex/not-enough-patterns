@@ -18,28 +18,28 @@ public class FocusedSpiritMatrixMenu extends MachineMenu implements ManualCraftM
     static final int BUTTON_CLEAR_BUFFER = 3;
 
     static final int WIDTH = 194;
-    static final int HEIGHT = 256;
+    static final int HEIGHT = 239;
 
     static final int BUTTON_SPIRIT_RESTOCK = 4;
 
     static final int INPUT_X = 8;
-    static final int INPUT_Y = 72;
+    static final int INPUT_Y = 70;
     static final int INPUT_COLUMNS = 4;
     static final int INPUT_ROWS = 3;
     static final int UPGRADE_X = 98;
-    static final int UPGRADE_Y = 82;
+    static final int UPGRADE_Y = 80;
     static final int CATALYZER_X = 87;
-    static final int CATALYZER_Y = 108;
+    static final int CATALYZER_Y = 106;
     static final int IMPETUS_X = 109;
-    static final int IMPETUS_Y = 108;
+    static final int IMPETUS_Y = 106;
     static final int SPIRIT_X = 134;
-    static final int SPIRIT_Y = 72;
+    static final int SPIRIT_Y = 70;
     static final int SPIRIT_COLUMNS = SpiritBank.COLUMNS;
     static final int SPIRIT_ROWS = SpiritBank.ROWS;
     static final int OUTPUT_X = 17;
-    static final int OUTPUT_Y = 137;
+    static final int OUTPUT_Y = 126;
     static final int INV_X = 17;
-    static final int INV_Y = 172;
+    static final int INV_Y = 157;
 
     @Nullable
     private final FocusedSpiritMatrixBlockEntity matrix;

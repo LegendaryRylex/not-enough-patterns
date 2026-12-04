@@ -1,6 +1,8 @@
 package dev.rylex.nep.compat.create;
 
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.FluidGauge;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.NepGuide;
 import dev.rylex.nep.client.ReadoutButton;
@@ -22,7 +24,22 @@ abstract class AssemblyReadoutScreen<T extends MachineMenu> extends AbstractCont
 
     protected static final int READOUT_TEXT = 0xE0D6BC;
     protected static final int READOUT_FAULT = 0xFF6B6B;
-    protected static final int PANEL_TEXT = 0x3A2E1C;
+    protected static final int PANEL_TEXT = 0xE8D8B4;
+    protected static final int TITLE_TEXT = 0x3A2E1C;
+
+    protected abstract String themeId();
+
+    protected final int readoutText() {
+        return GuiTheme.readout(themeId(), READOUT_TEXT);
+    }
+
+    protected final int panelText() {
+        return GuiTheme.label(themeId(), PANEL_TEXT);
+    }
+
+    protected final int titleText() {
+        return GuiTheme.colour(themeId(), "title", TITLE_TEXT);
+    }
 
     protected record MakingEntry(ItemStack icon, Component count, Component hover) {}
 
@@ -123,12 +140,12 @@ abstract class AssemblyReadoutScreen<T extends MachineMenu> extends AbstractCont
     protected boolean overTanks(double mouseX, double mouseY) {
         double relX = mouseX - leftPos;
         double relY = mouseY - topPos;
-        int x1 = tankX + (AssemblyFluidBuffer.TANKS - 1) * tankStep + tankWidth;
+        int x1 = tankX + (SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS - 1) * tankStep + tankWidth;
         return relX >= tankX && relX < x1 && relY >= tankY && relY < tankY + tankHeight;
     }
 
     protected void drawTanks(GuiGraphics graphics, IntFunction<FluidStack> tank, int capacity) {
-        for (int t = 0; t < AssemblyFluidBuffer.TANKS; t++) {
+        for (int t = 0; t < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; t++) {
             FluidGauge.draw(
                     graphics,
                     tank.apply(t),
@@ -141,7 +158,7 @@ abstract class AssemblyReadoutScreen<T extends MachineMenu> extends AbstractCont
     }
 
     protected void addTankHotspots(IntFunction<FluidStack> tank, int capacity, String langPrefix) {
-        for (int t = 0; t < AssemblyFluidBuffer.TANKS; t++) {
+        for (int t = 0; t < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; t++) {
             FluidStack held = tank.apply(t);
             addHotspot(tankX + t * tankStep, tankY, tankWidth, tankHeight, () -> {
                 List<Component> lines = new ArrayList<>();
@@ -165,20 +182,20 @@ abstract class AssemblyReadoutScreen<T extends MachineMenu> extends AbstractCont
             int rightLimit,
             List<MakingEntry> entries) {
         int textY = iconY + 4;
-        graphics.drawString(font, label, 12, textY, READOUT_TEXT, false);
+        graphics.drawString(font, label, 12, textY, readoutText(), false);
         int x = 12 + font.width(label) + 4;
         if (entries.isEmpty()) {
-            graphics.drawString(font, idleText, x, textY, READOUT_TEXT, false);
+            graphics.drawString(font, idleText, x, textY, readoutText(), false);
             return;
         }
         for (MakingEntry entry : entries) {
             int entryWidth = 17 + font.width(entry.count());
             if (x + entryWidth > rightLimit) {
-                graphics.drawString(font, "…", x, textY, READOUT_TEXT, false);
+                graphics.drawString(font, "…", x, textY, readoutText(), false);
                 break;
             }
             graphics.renderItem(entry.icon(), x, iconY);
-            graphics.drawString(font, entry.count(), x + 17, textY, READOUT_TEXT, false);
+            graphics.drawString(font, entry.count(), x + 17, textY, readoutText(), false);
             addHotspot(x, iconY, 16, 16, () -> List.of(entry.hover()));
             x += entryWidth + 6;
         }

@@ -1,6 +1,7 @@
 package dev.rylex.nep.compat.create;
 
 import com.simibubi.create.AllItems;
+import dev.rylex.nep.linker.LinkerItem;
 import dev.rylex.nep.machine.MachineFluidInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,7 +112,7 @@ public class SequencedAssemblyControllerBlock extends Block implements EntityBlo
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof SequencedAssemblyLinkerItem) {
+        if (AllItems.WRENCH.isIn(stack) || stack.getItem() instanceof LinkerItem) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (MachineFluidInput.canFillFrom(stack)) {

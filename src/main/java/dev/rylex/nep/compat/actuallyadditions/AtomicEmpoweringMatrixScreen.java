@@ -4,6 +4,7 @@ import appeng.api.stacks.GenericStack;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepIcons;
 import dev.rylex.nep.client.EnergyGauge;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.client.ScreenFormat;
@@ -23,14 +24,15 @@ public class AtomicEmpoweringMatrixScreen extends MatrixScreen<AtomicEmpoweringM
     private static final String OUTPUT_FULL_HINT = "gui.nep.atomic_empowering_matrix.stall.output_full.hint";
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/atomic_empowering_matrix.png");
 
-    private static final int TITLE_ON_PANEL = 0x3A2E1C;
+    private static final String SCREEN = "atomic_empowering_matrix";
+    private static final int TITLE_ON_PANEL = 0xD8DADD;
     private static final int READOUT_TEXT = 0xF2E8D0;
     private static final int READOUT_DIM = 0xC8A882;
 
     private static final int BAR_TRACK = 0x2A0D45;
     private static final int CRAFT_FILL = 0xB36BFF;
 
-    private static final int GAUGE_X = 152;
+    private static final int GAUGE_X = 151;
     private static final int GAUGE_Y = 73;
 
     @Nullable
@@ -79,28 +81,23 @@ public class AtomicEmpoweringMatrixScreen extends MatrixScreen<AtomicEmpoweringM
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        int labelColour = GuiTheme.label(SCREEN, TITLE_ON_PANEL);
+        int readoutText = GuiTheme.readout(SCREEN, READOUT_TEXT);
         graphics.drawString(
-                font, Component.translatable("gui.nep.atomic_empowering_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
+                font, Component.translatable("gui.nep.atomic_empowering_matrix.title"), 8, 7, labelColour, false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.atomic_empowering_matrix.input"),
                 AtomicEmpoweringMatrixMenu.INPUT_X,
-                AtomicEmpoweringMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
+                AtomicEmpoweringMatrixMenu.INPUT_Y - 11,
+                labelColour,
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.atomic_empowering_matrix.output"),
                 AtomicEmpoweringMatrixMenu.OUTPUT_X,
-                AtomicEmpoweringMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
-        graphics.drawString(
-                font,
-                Component.translatable("container.inventory"),
-                AtomicEmpoweringMatrixMenu.INV_X,
-                AtomicEmpoweringMatrixMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                AtomicEmpoweringMatrixMenu.OUTPUT_Y - 11,
+                labelColour,
                 false);
 
         AtomicEmpoweringMatrixBlockEntity matrix = menu.matrix();
@@ -124,7 +121,7 @@ public class AtomicEmpoweringMatrixScreen extends MatrixScreen<AtomicEmpoweringM
                 : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
         graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : readoutText, false);
         if (queued > 0) {
             drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
         }

@@ -17,16 +17,16 @@ public class AtomicEmpoweringMatrixMenu extends MachineMenu implements ManualCra
     static final int BUTTON_CLEAR_BUFFER = 3;
 
     static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int HEIGHT = 240;
 
     static final int INPUT_X = 8;
     static final int INPUT_Y = 72;
     static final int INPUT_COLUMNS = 7;
     static final int INPUT_ROWS = 3;
     static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
+    static final int OUTPUT_Y = 138;
     static final int INV_X = 8;
-    static final int INV_Y = 172;
+    static final int INV_Y = 160;
 
     @Nullable
     private final AtomicEmpoweringMatrixBlockEntity matrix;

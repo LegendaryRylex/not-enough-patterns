@@ -17,19 +17,19 @@ public class BoundSpiritMatrixMenu extends MachineMenu implements ManualCraftMen
     static final int BUTTON_CLEAR_BUFFER = 3;
 
     static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int HEIGHT = 239;
 
     static final int INPUT_X = 8;
-    static final int INPUT_Y = 72;
+    static final int INPUT_Y = 70;
     static final int INPUT_COLUMNS = 7;
     static final int INPUT_ROWS = 3;
     static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
+    static final int OUTPUT_Y = 126;
     static final int INV_X = 8;
-    static final int INV_Y = 172;
+    static final int INV_Y = 157;
     static final int BOOK_X = 152;
-    static final int CRUSHER_Y = 72;
-    static final int CRYSTALLIZER_Y = 94;
+    static final int CRUSHER_Y = 70;
+    static final int CRYSTALLIZER_Y = 92;
 
     private static final int BOOKS_START =
             BoundSpiritMatrixBlockEntity.INPUT_SLOTS + BoundSpiritMatrixBlockEntity.OUTPUT_SLOTS;

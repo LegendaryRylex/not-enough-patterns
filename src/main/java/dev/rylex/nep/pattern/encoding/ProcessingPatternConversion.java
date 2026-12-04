@@ -28,7 +28,12 @@ public final class ProcessingPatternConversion {
         if (!encoded.retained().isEmpty() || !encoded.worn().isEmpty()) {
             return null;
         }
-        return build(encoded.inputs(), encoded.result(), encoded.containsMissingContent(), encoded.recipe());
+        return build(
+                encoded.inputs(),
+                encoded.result(),
+                encoded.byproducts(),
+                encoded.containsMissingContent(),
+                encoded.recipe());
     }
 
     @Nullable
@@ -39,12 +44,16 @@ public final class ProcessingPatternConversion {
                 cells.add(cell);
             }
         }
-        return build(cells, encoded.result(), encoded.containsMissingContent(), null);
+        return build(cells, encoded.result(), List.of(), encoded.containsMissingContent(), null);
     }
 
     @Nullable
     private static Conversion build(
-            List<GenericStack> inputs, GenericStack result, boolean missingContent, @Nullable ResourceLocation recipe) {
+            List<GenericStack> inputs,
+            GenericStack result,
+            List<GenericStack> byproducts,
+            boolean missingContent,
+            @Nullable ResourceLocation recipe) {
         if (missingContent || result.amount() <= 0) {
             return null;
         }
@@ -57,6 +66,12 @@ public final class ProcessingPatternConversion {
                 return null;
             }
         }
-        return new Conversion(condensed, List.of(result), recipe);
+        if (1 + byproducts.size() > AEProcessingPattern.MAX_OUTPUT_SLOTS) {
+            return null;
+        }
+        List<GenericStack> outputs = new ArrayList<>(1 + byproducts.size());
+        outputs.add(result);
+        outputs.addAll(byproducts);
+        return new Conversion(condensed, outputs, recipe);
     }
 }

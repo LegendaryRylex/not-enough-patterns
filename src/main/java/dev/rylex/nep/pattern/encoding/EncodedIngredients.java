@@ -34,9 +34,6 @@ public record EncodedIngredients(
         return wornSlots.contains(slot);
     }
 
-    /**
-     * Every slot the network gets back, whether unchanged or one use worse.
-     */
     public Set<Integer> returnedSlots() {
         Set<Integer> returned = new HashSet<>(retainedSlots);
         returned.addAll(wornSlots);

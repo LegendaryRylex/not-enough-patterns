@@ -12,7 +12,8 @@ public enum DecoderModule {
     MALUM(6, "malum", "malum"),
     MYSTICAL_AGRICULTURE(7, "mysticalagriculture", "mystical_agriculture"),
     ORITECH(8, "oritech", "oritech"),
-    OCCULTISM(9, "occultism", "occultism");
+    OCCULTISM(9, "occultism", "occultism"),
+    PNEUMATICCRAFT(10, "pneumaticcraft", "pneumaticcraft");
 
     private final int slot;
     private final String modId;

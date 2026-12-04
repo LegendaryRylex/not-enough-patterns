@@ -18,18 +18,18 @@ public class FusionMatrixMenu extends MachineMenu implements ManualCraftMenu {
     static final int BUTTON_CLEAR_BUFFER = 3;
 
     static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int HEIGHT = 240;
 
     static final int INPUT_X = 8;
-    static final int INPUT_Y = 72;
+    static final int INPUT_Y = 62;
     static final int INPUT_COLUMNS = 6;
     static final int INPUT_ROWS = 3;
-    static final int UPGRADE_X = 125;
-    static final int UPGRADE_Y = 90;
+    static final int UPGRADE_X = 124;
+    static final int UPGRADE_Y = 80;
     static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
+    static final int OUTPUT_Y = 128;
     static final int INV_X = 8;
-    static final int INV_Y = 172;
+    static final int INV_Y = 158;
 
     @Nullable
     private final FusionMatrixBlockEntity matrix;

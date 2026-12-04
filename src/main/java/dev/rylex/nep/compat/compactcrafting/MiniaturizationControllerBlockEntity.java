@@ -64,7 +64,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class MiniaturizationControllerBlockEntity extends BufferedMatrixBlockEntity implements ManualCraftHost {
 
-    static final int INPUT_SLOTS = 27;
+    static final int INPUT_SLOTS = 18;
     static final int OUTPUT_SLOTS = 9;
 
     private static final int RESTOCK_INTERVAL = 10;
@@ -197,6 +197,7 @@ public class MiniaturizationControllerBlockEntity extends BufferedMatrixBlockEnt
     }
 
     private void tick(Level level) {
+        InputMigration.drop(level, getBlockPos(), migratedInput);
         if (runningGrace > 0) {
             runningGrace--;
         }
@@ -1080,6 +1081,7 @@ public class MiniaturizationControllerBlockEntity extends BufferedMatrixBlockEnt
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put(INPUT_KEY, inputBuffer.serializeNBT(registries));
+        InputMigration.save(migratedInput, tag, registries);
         tag.put(OUTPUT_KEY, outputBuffer.serializeNBT(registries));
         tag.put(OWED_KEY, ItemCounts.save(owed, registries));
         tag.put(RETURN_KEY, ItemCounts.save(toReturn, registries));
@@ -1132,10 +1134,17 @@ public class MiniaturizationControllerBlockEntity extends BufferedMatrixBlockEnt
         tag.put(NODE_KEY, node);
     }
 
+    private final List<ItemStack> migratedInput = new ArrayList<>();
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        loadBuffer(inputBuffer, registries, tag.getCompound(INPUT_KEY));
+        CompoundTag inputTag = tag.getCompound(INPUT_KEY);
+        List<ItemStack> beyond = InputMigration.beyond(inputTag, INPUT_SLOTS, registries);
+        loadBuffer(inputBuffer, registries, inputTag);
+        migratedInput.clear();
+        InputMigration.load(migratedInput, tag, registries);
+        InputMigration.refile(inputBuffer, beyond, migratedInput);
         loadBuffer(outputBuffer, registries, tag.getCompound(OUTPUT_KEY));
         ItemCounts.load(owed, tag, OWED_KEY, registries);
         ItemCounts.load(toReturn, tag, RETURN_KEY, registries);

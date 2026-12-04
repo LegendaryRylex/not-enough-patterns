@@ -272,6 +272,20 @@ final class NepMachineModels {
         return boxes;
     }
 
+    static List<Box> pneumaticController() {
+        List<Box> boxes = new ArrayList<>();
+        boxes.add(box(0, 0, 0, 16, 3, 16, "dark"));
+        boxes.add(box(1, 3, 1, 15, 13, 15, "plate"));
+        boxes.add(box(0, 3, 0, 2, 13, 2, "frame"));
+        boxes.add(box(14, 3, 0, 16, 13, 2, "frame"));
+        boxes.add(box(0, 3, 14, 2, 13, 16, "frame"));
+        boxes.add(box(14, 3, 14, 16, 13, 16, "frame"));
+        boxes.add(box(0, 13, 0, 16, 15, 16, "frame"));
+        boxes.addAll(sides(List.of(box(4, 7, 0.75F, 12, 9, 1, "glow"))));
+        boxes.add(box(2, 15, 2, 14, 16, 14, "face"));
+        return boxes;
+    }
+
     /** One cogwheel on the south face, centred on the block's Z axis so a renderer can spin it in place. */
     static List<Box> cog() {
         float front = COG_FACE + COG_DEPTH;

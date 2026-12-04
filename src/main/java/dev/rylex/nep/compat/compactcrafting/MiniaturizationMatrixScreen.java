@@ -179,7 +179,7 @@ public class MiniaturizationMatrixScreen extends MiniaturizationScreen<Miniaturi
         if (faulted(matrix)) {
             return READOUT_WARN;
         }
-        return matrix.activeResult().isEmpty() ? READOUT_DIM : READOUT_TEXT;
+        return matrix.activeResult().isEmpty() ? READOUT_DIM : readoutText();
     }
 
     @Override

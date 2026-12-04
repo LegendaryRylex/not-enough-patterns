@@ -68,4 +68,35 @@ class EncodedRecipePatternTest {
                 EncodedRecipePattern.CODEC.parse(NbtOps.INSTANCE, reEncoded).getOrThrow();
         assertTrue(decodedAgain.containsMissingContent(), "a second save cycle must not degrade the pattern");
     }
+
+    @Test
+    void byproductsRoundTripThroughNbt() {
+        EncodedRecipePattern pattern = new EncodedRecipePattern(
+                ResourceLocation.parse("nep:test_recipe"),
+                List.of(new GenericStack(AEItemKey.of(Items.OBSIDIAN), 2)),
+                List.of(),
+                List.of(),
+                new GenericStack(AEItemKey.of(Items.DIAMOND), 1),
+                List.of(new GenericStack(AEItemKey.of(Items.COBBLESTONE), 3)));
+        Tag encoded =
+                EncodedRecipePattern.CODEC.encodeStart(NbtOps.INSTANCE, pattern).getOrThrow();
+
+        assertEquals(
+                pattern,
+                EncodedRecipePattern.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow());
+    }
+
+    @Test
+    void aPatternSavedBeforeByproductsExistedDecodesWithNone() {
+        CompoundTag encoded = (CompoundTag) EncodedRecipePattern.CODEC
+                .encodeStart(NbtOps.INSTANCE, pattern())
+                .getOrThrow();
+        encoded.remove("byproducts");
+
+        EncodedRecipePattern decoded =
+                EncodedRecipePattern.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+
+        assertEquals(List.of(), decoded.byproducts());
+        assertEquals(pattern(), decoded);
+    }
 }

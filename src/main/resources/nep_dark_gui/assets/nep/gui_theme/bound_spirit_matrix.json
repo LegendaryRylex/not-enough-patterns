@@ -1,0 +1,9 @@
+{
+  "label": "#F0F2F6",
+  "readout": "#F2E8D0",
+  "colours": {
+    "readout_dim": "#C8A882",
+    "bar_track": "#18300A",
+    "bar_fill": "#9BE03F"
+  }
+}

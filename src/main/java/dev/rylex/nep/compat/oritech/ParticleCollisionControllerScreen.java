@@ -3,6 +3,7 @@ package dev.rylex.nep.compat.oritech;
 import appeng.api.stacks.GenericStack;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.compat.oritech.ParticleCollisionControllerBlockEntity.Phase;
@@ -24,9 +25,11 @@ public class ParticleCollisionControllerScreen extends MatrixScreen<ParticleColl
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/particle_collision_controller.png");
     private static final String KEY = "gui.nep.particle_collision_controller.";
 
+    private static final String SCREEN = "particle_collision_controller";
     private static final int TITLE_ON_PANEL = 0x1E2A26;
     private static final int READOUT_TEXT = 0xE6F2EE;
     private static final int READOUT_DIM = 0x9EBFB6;
+    private static final int INVENTORY_LABEL_X = 28;
 
     private static final int BAR_TRACK = 0x0E2A24;
     private static final int SPEED_FILL = 0x29C39D;
@@ -78,27 +81,21 @@ public class ParticleCollisionControllerScreen extends MatrixScreen<ParticleColl
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, Component.translatable(KEY + "title"), 8, 7, TITLE_ON_PANEL, false);
-        graphics.drawString(
-                font,
-                Component.translatable(KEY + "input"),
-                ParticleCollisionControllerMenu.INPUT_X,
-                ParticleCollisionControllerMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
+        int labelColour = GuiTheme.label(SCREEN, TITLE_ON_PANEL);
+        graphics.drawString(font, Component.translatable(KEY + "title"), 8, 7, labelColour, false);
         graphics.drawString(
                 font,
                 Component.translatable(KEY + "output"),
                 ParticleCollisionControllerMenu.OUTPUT_X,
-                ParticleCollisionControllerMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
+                ParticleCollisionControllerMenu.OUTPUT_Y - 11,
+                labelColour,
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
-                ParticleCollisionControllerMenu.INV_X,
-                ParticleCollisionControllerMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                INVENTORY_LABEL_X,
+                ParticleCollisionControllerMenu.INV_Y - 11,
+                labelColour,
                 false);
 
         ParticleCollisionControllerBlockEntity controller = menu.controller();
@@ -106,13 +103,15 @@ public class ParticleCollisionControllerScreen extends MatrixScreen<ParticleColl
             return;
         }
 
+        int text = GuiTheme.readout(SCREEN, READOUT_TEXT);
+        int dim = GuiTheme.colour(SCREEN, "readout_dim", READOUT_DIM);
         Component status = statusLine(controller);
-        graphics.drawString(font, status, READOUT_X, LINE_ONE_Y, statusColour(controller), false);
-        drawTrailing(graphics, topSpeedLine(controller), LINE_ONE_Y, READOUT_X + font.width(status), READOUT_DIM);
+        graphics.drawString(font, status, READOUT_X, LINE_ONE_Y, statusColour(controller, text, dim), false);
+        drawTrailing(graphics, topSpeedLine(controller), LINE_ONE_Y, READOUT_X + font.width(status), dim);
 
         ItemStack making = controller.activeResult();
         Component craftingLabel = Component.translatable(KEY + "crafting");
-        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, READOUT_DIM, false);
+        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, dim, false);
         int craftingX = READOUT_X + font.width(craftingLabel) + 4;
         long queued = controller.pendingJobs();
         Component queuedText = queued > 0 ? Component.translatable(KEY + "queued", queued) : Component.empty();
@@ -120,13 +119,12 @@ public class ParticleCollisionControllerScreen extends MatrixScreen<ParticleColl
         Component craftingName =
                 making.isEmpty() ? Component.translatable(KEY + "crafting.idle") : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
-        graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+        graphics.drawString(font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? dim : text, false);
         if (queued > 0) {
-            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
+            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), dim);
         }
 
-        graphics.drawString(font, detailLine(controller), READOUT_X, LINE_THREE_Y, READOUT_DIM, false);
+        graphics.drawString(font, detailLine(controller), READOUT_X, LINE_THREE_Y, dim, false);
         drawProgressBar(graphics, controller.craftProgress(), BAR_TRACK, SPEED_FILL);
     }
 
@@ -234,7 +232,7 @@ public class ParticleCollisionControllerScreen extends MatrixScreen<ParticleColl
                 : List.of(Component.translatable(key + ".hint").withStyle(ChatFormatting.GRAY));
     }
 
-    private static int statusColour(ParticleCollisionControllerBlockEntity controller) {
+    private static int statusColour(ParticleCollisionControllerBlockEntity controller, int text, int dim) {
         if (faultKey(controller) != null
                 || controller.isOutputBlocked()
                 || controller.hasPowerFault()
@@ -242,7 +240,7 @@ public class ParticleCollisionControllerScreen extends MatrixScreen<ParticleColl
                 || !controller.missingInputs().isEmpty()) {
             return READOUT_WARN;
         }
-        return controller.phase() == Phase.IDLE ? READOUT_DIM : READOUT_TEXT;
+        return controller.phase() == Phase.IDLE ? dim : text;
     }
 
     @Override

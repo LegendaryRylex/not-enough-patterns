@@ -1,0 +1,26 @@
+{
+    "parent": "minecraft:item/generated",
+    "overrides": [
+        {
+            "model": "nep:item/linker_assembly",
+            "predicate": {
+                "nep:linker_profile": 1.0
+            }
+        },
+        {
+            "model": "nep:item/linker_accelerator",
+            "predicate": {
+                "nep:linker_profile": 2.0
+            }
+        },
+        {
+            "model": "nep:item/linker_pressure_chamber",
+            "predicate": {
+                "nep:linker_profile": 3.0
+            }
+        }
+    ],
+    "textures": {
+        "layer0": "nep:item/linker"
+    }
+}

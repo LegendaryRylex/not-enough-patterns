@@ -17,7 +17,7 @@ public class ParticleCollisionMatrixMenu extends MachineMenu implements ManualCr
     static final int BUTTON_CLEAR_BUFFER = 3;
 
     static final int WIDTH = 176;
-    static final int HEIGHT = 282;
+    static final int HEIGHT = 280;
 
     static final int INPUT_X = 8;
     static final int INPUT_Y = 98;
@@ -27,7 +27,7 @@ public class ParticleCollisionMatrixMenu extends MachineMenu implements ManualCr
     static final int OUTPUT_Y = 163;
     static final int INV_X = 8;
     static final int INV_Y = 198;
-    static final int CORE_X = 11;
+    static final int CORE_X = 10;
     static final int CORE_Y = 65;
 
     @Nullable

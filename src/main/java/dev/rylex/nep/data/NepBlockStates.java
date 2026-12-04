@@ -41,7 +41,8 @@ public class NepBlockStates extends BlockStateProvider {
             new Matrix("particle_collision_matrix", "particle_collision", false),
             new Matrix("focused_spirit_matrix", "focused_spirit", false),
             new Matrix("arcane_enchanting_matrix", "arcane_enchanting", false),
-            new Matrix("bound_spirit_matrix", "bound_spirit", false));
+            new Matrix("bound_spirit_matrix", "bound_spirit", false),
+            new Matrix("pressure_matrix", "pressure", false));
 
     private static final String ARCANE_LECTERN = "arcane_lectern";
     private static final String RITUAL_CONDUCTOR = "ritual_conductor";
@@ -86,6 +87,7 @@ public class NepBlockStates extends BlockStateProvider {
         patternDecoder();
         miniaturizationController();
         collisionController();
+        pneumaticControllers();
         ritualController();
         assemblyController();
         arcaneLectern();
@@ -263,6 +265,30 @@ public class NepBlockStates extends BlockStateProvider {
         }
         statusVariants(block, COLLISION_CONTROLLER);
         itemFrom(COLLISION_CONTROLLER, "running");
+    }
+
+    private void pneumaticControllers() {
+        for (String kind : List.of("pressure_chamber", "amadron")) {
+            String name = kind + "_controller";
+            Block block = block(name);
+            BlockModelBuilder shape = models().getBuilder(name + SHAPE)
+                    .parent(models().getExistingFile(mcLoc("block/block")))
+                    .renderType(SOLID)
+                    .texture("particle", machine("pneumaticcraft/plate"))
+                    .texture("plate", machine("pneumaticcraft/plate"))
+                    .texture("frame", machine("pneumaticcraft/frame"))
+                    .texture("dark", machine("pneumaticcraft/dark"))
+                    .texture("face", machine("pneumaticcraft/face_" + kind))
+                    .texture("glow", machine("pneumaticcraft/glow_idle"));
+            NepMachineModels.emit(shape, NepMachineModels.pneumaticController(), Set.of("glow"));
+            for (String status : CONTROLLER_STATES) {
+                models().withExistingParent(name + "_" + status, shape.getLocation())
+                        .renderType(SOLID)
+                        .texture("glow", machine("pneumaticcraft/glow_" + status));
+            }
+            statusVariants(block, name);
+            itemFrom(name, "running");
+        }
     }
 
     private void ritualController() {

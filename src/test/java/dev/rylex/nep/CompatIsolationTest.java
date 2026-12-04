@@ -48,6 +48,8 @@ class CompatIsolationTest {
                     Paths.get("dev", "rylex", "nep", "compat", "oritech", "oritechthings"),
                     List.of("com.lumengrid.oritechthings")),
             new ForeignRule(Paths.get("dev", "rylex", "nep", "compat", "extendedae"), List.of("com.glodblock.github")),
+            new ForeignRule(
+                    Paths.get("dev", "rylex", "nep", "compat", "pneumaticcraft"), List.of("me.desht.pneumaticcraft")),
             new ForeignRule(Paths.get("dev", "rylex", "nep", "compat", "emi"), List.of("dev.emi")),
             new ForeignRule(
                     Paths.get("dev", "rylex", "nep", "compat", "thunderbolt"), List.of("com.moakiee.thunderbolt")),
@@ -70,6 +72,7 @@ class CompatIsolationTest {
             "dev.rylex.nep.compat.ars.ArsCompat",
             "dev.rylex.nep.compat.occultism.OccultismCompat",
             "dev.rylex.nep.compat.oritech.OritechCompat",
+            "dev.rylex.nep.compat.pneumaticcraft.PneumaticCraftCompat",
             "dev.rylex.nep.compat.extendedae.ExtendedAeCompat",
             "dev.rylex.nep.compat.sable.SableSubLevels");
 

@@ -2,12 +2,13 @@ package dev.rylex.nep.compat.create;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.rylex.nep.util.SubLevels;
+import dev.rylex.nep.client.LinkLines;
+import dev.rylex.nep.linker.LinkProfiles;
+import dev.rylex.nep.linker.LinkedController;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -19,22 +20,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 final class AssemblyLinkVisualizer {
     private AssemblyLinkVisualizer() {}
 
-    private static final float[] INPUT = {0.30F, 0.62F, 1.00F};
-    private static final float[] OUTPUT = {1.00F, 0.55F, 0.12F};
-    private static final float[] MACHINE_OK = {0.32F, 0.90F, 0.38F};
-    private static final float[] MACHINE_BAD = {0.95F, 0.26F, 0.26F};
-    private static final float[] BEAM = {0.88F, 0.90F, 1.00F};
-    private static final float[] CONTROLLER = {1.00F, 0.82F, 0.28F};
     private static final float[] UNLINK = {0.95F, 0.26F, 0.26F};
 
-    private static final float BOX_ALPHA = 0.85F;
-    private static final float BEAM_ALPHA = 0.60F;
-    private static final float PULSE_TICKS = 40.0F;
+    private record Stop(BlockPos pos, LinkedController.Role role) {}
 
     static void init() {
         NeoForge.EVENT_BUS.addListener(AssemblyLinkVisualizer::onRenderLevelStage);
@@ -50,10 +42,8 @@ final class AssemblyLinkVisualizer {
         if (player == null || level == null) {
             return;
         }
-
         ItemStack linker = findLinker(player);
-        SequencedAssemblyControllerBlockEntity controller = selectController(mc, level, linker);
-        if (controller == null && linker == null) {
+        if (linker == null) {
             return;
         }
 
@@ -66,204 +56,102 @@ final class AssemblyLinkVisualizer {
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
 
-        if (controller != null) {
-            pushSubLevel(pose, level, controller.getBlockPos(), partialTick);
-            renderController(pose, lines, level, controller);
+        List<Stop> chain = chain(linker);
+        if (!chain.isEmpty()) {
+            LinkLines.pushSubLevel(pose, level, chain.getFirst().pos(), partialTick);
+            renderLinkerPlan(pose, lines, chain);
             pose.popPose();
-        } else {
-            BlockPos anchor = planAnchor(linker);
-            if (anchor != null) {
-                pushSubLevel(pose, level, anchor, partialTick);
-                renderLinkerPlan(pose, lines, level, linker);
-                pose.popPose();
-            }
-            renderHovered(pose, lines, level, linker, partialTick);
         }
+        renderHovered(mc, pose, lines, level, linker, partialTick);
 
         pose.popPose();
         buffers.endBatch(RenderType.lines());
     }
 
-    private static void pushSubLevel(PoseStack pose, Level level, BlockPos anchor, float partialTick) {
-        pose.pushPose();
-        SubLevels.Transform subLevel = SubLevels.renderTransform(level, anchor, partialTick);
-        if (subLevel == null) {
-            return;
-        }
-        Vec3 position = subLevel.position();
-        Vec3 scale = subLevel.scale();
-        Vec3 rotationPoint = subLevel.rotationPoint();
-        pose.translate(position.x, position.y, position.z);
-        pose.mulPose(subLevel.orientation());
-        pose.scale((float) scale.x, (float) scale.y, (float) scale.z);
-        pose.translate(-rotationPoint.x, -rotationPoint.y, -rotationPoint.z);
-    }
-
-    @Nullable
-    private static BlockPos planAnchor(@Nullable ItemStack linker) {
-        if (linker == null) {
-            return null;
-        }
-        BlockPos input = linker.get(NepCreateContent.LINKER_INPUT.get());
+    private static List<Stop> chain(ItemStack linker) {
+        List<Stop> chain = new ArrayList<>();
+        BlockPos input = AssemblyLinkProfile.input(linker);
         if (input != null) {
-            return input;
+            chain.add(new Stop(input, LinkedController.Role.INPUT));
         }
-        List<BlockPos> machines = linker.getOrDefault(NepCreateContent.LINKER_MACHINES.get(), List.of());
-        return machines.isEmpty() ? linker.get(NepCreateContent.LINKER_OUTPUT.get()) : machines.getFirst();
-    }
-
-    @Nullable
-    private static SequencedAssemblyControllerBlockEntity selectController(
-            Minecraft mc, Level level, @Nullable ItemStack linker) {
-        if (mc.screen instanceof SequencedAssemblyControllerScreen screen) {
-            return controllerAt(level, screen.getMenu().machinePos());
+        for (BlockPos machine : AssemblyLinkProfile.machines(linker)) {
+            chain.add(new Stop(machine, LinkedController.Role.OTHER));
         }
-        if (linker != null) {
-            return null;
-        }
-        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-            return controllerAt(level, hit.getBlockPos());
-        }
-        return null;
-    }
-
-    @Nullable
-    private static SequencedAssemblyControllerBlockEntity controllerAt(Level level, @Nullable BlockPos pos) {
-        return pos != null && level.getBlockEntity(pos) instanceof SequencedAssemblyControllerBlockEntity be
-                ? be
-                : null;
-    }
-
-    private static void renderController(
-            PoseStack pose, VertexConsumer lines, Level level, SequencedAssemblyControllerBlockEntity controller) {
-        BlockPos hub = controller.getBlockPos();
-        Vec3 center = Vec3.atCenterOf(hub);
-        box(pose, lines, hub, 0.03F, CONTROLLER, pulse(level));
-
-        BlockPos input = controller.linkedInput();
-        if (input != null) {
-            box(pose, lines, input, 0.02F, INPUT, BOX_ALPHA);
-            beam(pose, lines, center, Vec3.atCenterOf(input), INPUT, BEAM_ALPHA);
-        }
-        for (BlockPos machine : controller.linkedMachines()) {
-            float[] color = machineColor(level, machine);
-            box(pose, lines, machine, 0.02F, color, BOX_ALPHA);
-            beam(pose, lines, center, Vec3.atCenterOf(machine), color, BEAM_ALPHA);
-        }
-        BlockPos output = controller.linkedOutput();
+        BlockPos output = AssemblyLinkProfile.output(linker);
         if (output != null) {
-            box(pose, lines, output, 0.02F, OUTPUT, BOX_ALPHA);
-            beam(pose, lines, center, Vec3.atCenterOf(output), OUTPUT, BEAM_ALPHA);
+            chain.add(new Stop(output, LinkedController.Role.OUTPUT));
         }
+        return chain;
     }
 
-    private static void renderLinkerPlan(PoseStack pose, VertexConsumer lines, Level level, ItemStack linker) {
-        BlockPos input = linker.get(NepCreateContent.LINKER_INPUT.get());
-        BlockPos output = linker.get(NepCreateContent.LINKER_OUTPUT.get());
-        List<BlockPos> machines = linker.getOrDefault(NepCreateContent.LINKER_MACHINES.get(), List.of());
-
-        List<BlockPos> chain = new ArrayList<>();
-        if (input != null) {
-            box(pose, lines, input, 0.02F, INPUT, BOX_ALPHA);
-            chain.add(input);
+    private static void renderLinkerPlan(PoseStack pose, VertexConsumer lines, List<Stop> chain) {
+        for (Stop stop : chain) {
+            LinkLines.box(pose, lines, stop.pos(), 0.02F, LinkLines.color(stop.role()), LinkLines.BOX_ALPHA);
         }
-        for (BlockPos machine : machines) {
-            float[] color = machineColor(level, machine);
-            box(pose, lines, machine, 0.02F, color, BOX_ALPHA);
-            chain.add(machine);
-        }
-        if (output != null) {
-            box(pose, lines, output, 0.02F, OUTPUT, BOX_ALPHA);
-            chain.add(output);
-        }
-
         for (int i = 0; i + 1 < chain.size(); i++) {
-            beam(pose, lines, Vec3.atCenterOf(chain.get(i)), Vec3.atCenterOf(chain.get(i + 1)), BEAM, BEAM_ALPHA);
+            Stop from = chain.get(i);
+            Stop to = chain.get(i + 1);
+            LinkLines.beam(
+                    pose,
+                    lines,
+                    Vec3.atCenterOf(from.pos()),
+                    Vec3.atCenterOf(to.pos()),
+                    LinkLines.color(segmentRole(from, to)),
+                    LinkLines.BEAM_ALPHA);
         }
+    }
+
+    private static LinkedController.Role segmentRole(Stop from, Stop to) {
+        if (from.role() == LinkedController.Role.INPUT) {
+            return LinkedController.Role.INPUT;
+        }
+        if (to.role() == LinkedController.Role.OUTPUT) {
+            return LinkedController.Role.OUTPUT;
+        }
+        return LinkedController.Role.OTHER;
     }
 
     private static void renderHovered(
-            PoseStack pose, VertexConsumer lines, Level level, ItemStack linker, float partialTick) {
-        if (!(Minecraft.getInstance().hitResult instanceof BlockHitResult hit)
-                || hit.getType() != HitResult.Type.BLOCK) {
+            Minecraft mc, PoseStack pose, VertexConsumer lines, Level level, ItemStack linker, float partialTick) {
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return;
         }
         BlockPos hovered = hit.getBlockPos();
-        boolean linked = hovered.equals(linker.get(NepCreateContent.LINKER_INPUT.get()))
-                || hovered.equals(linker.get(NepCreateContent.LINKER_OUTPUT.get()))
-                || linker.getOrDefault(NepCreateContent.LINKER_MACHINES.get(), List.<BlockPos>of())
-                        .contains(hovered);
-        LinkerMode mode = linker.getOrDefault(NepCreateContent.LINKER_MODE.get(), LinkerMode.INPUT);
-        pushSubLevel(pose, level, hovered, partialTick);
-        box(pose, lines, hovered, 0.03F, linked ? UNLINK : modeColor(mode), pulse(level));
+        if (level.getBlockEntity(hovered) instanceof LinkedController) {
+            return;
+        }
+        boolean linked = hovered.equals(AssemblyLinkProfile.input(linker))
+                || hovered.equals(AssemblyLinkProfile.output(linker))
+                || AssemblyLinkProfile.machines(linker).contains(hovered);
+        LinkLines.pushSubLevel(pose, level, hovered, partialTick);
+        LinkLines.box(
+                pose,
+                lines,
+                hovered,
+                0.03F,
+                linked ? UNLINK : modeColor(AssemblyLinkProfile.mode(linker)),
+                LinkLines.pulse(level));
         pose.popPose();
     }
 
     @Nullable
     private static ItemStack findLinker(LocalPlayer player) {
         ItemStack main = player.getMainHandItem();
-        if (main.getItem() == NepCreateContent.LINKER.get()) {
+        if (LinkProfiles.holding(main, AssemblyLinkProfile.INSTANCE)) {
             return main;
         }
         ItemStack off = player.getOffhandItem();
-        if (off.getItem() == NepCreateContent.LINKER.get()) {
+        if (LinkProfiles.holding(off, AssemblyLinkProfile.INSTANCE)) {
             return off;
         }
         return null;
     }
 
-    private static float pulse(Level level) {
-        float phase = (level.getGameTime() % (long) PULSE_TICKS) / PULSE_TICKS;
-        return 0.55F + 0.35F * (float) Math.sin(phase * 2.0F * Math.PI);
-    }
-
-    private static float[] machineColor(Level level, BlockPos machine) {
-        return Stations.detect(level.getBlockState(machine)).recognized() ? MACHINE_OK : MACHINE_BAD;
-    }
-
     private static float[] modeColor(LinkerMode mode) {
         return switch (mode) {
-            case INPUT -> INPUT;
-            case OUTPUT -> OUTPUT;
-            case MACHINE -> MACHINE_OK;
+            case INPUT -> LinkLines.INPUT;
+            case OUTPUT -> LinkLines.OUTPUT;
+            case MACHINE -> LinkLines.OTHER;
         };
-    }
-
-    private static void box(
-            PoseStack pose, VertexConsumer lines, BlockPos pos, float inflate, float[] rgb, float alpha) {
-        LevelRenderer.renderLineBox(
-                pose,
-                lines,
-                pos.getX() - inflate,
-                pos.getY() - inflate,
-                pos.getZ() - inflate,
-                pos.getX() + 1.0 + inflate,
-                pos.getY() + 1.0 + inflate,
-                pos.getZ() + 1.0 + inflate,
-                rgb[0],
-                rgb[1],
-                rgb[2],
-                alpha);
-    }
-
-    private static void beam(PoseStack pose, VertexConsumer lines, Vec3 from, Vec3 to, float[] rgb, float alpha) {
-        float dx = (float) (to.x - from.x);
-        float dy = (float) (to.y - from.y);
-        float dz = (float) (to.z - from.z);
-        float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (length < 1.0e-4F) {
-            return;
-        }
-        dx /= length;
-        dy /= length;
-        dz /= length;
-        PoseStack.Pose last = pose.last();
-        Matrix4f matrix = last.pose();
-        lines.addVertex(matrix, (float) from.x, (float) from.y, (float) from.z)
-                .setColor(rgb[0], rgb[1], rgb[2], alpha)
-                .setNormal(last, dx, dy, dz);
-        lines.addVertex(matrix, (float) to.x, (float) to.y, (float) to.z)
-                .setColor(rgb[0], rgb[1], rgb[2], alpha)
-                .setNormal(last, dx, dy, dz);
     }
 }

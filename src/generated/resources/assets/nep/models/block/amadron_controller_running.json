@@ -1,0 +1,7 @@
+{
+    "parent": "nep:block/amadron_controller_shape",
+    "render_type": "minecraft:solid",
+    "textures": {
+        "glow": "nep:block/machine/pneumaticcraft/glow_running"
+    }
+}

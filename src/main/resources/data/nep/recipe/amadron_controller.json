@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "pneumaticcraft"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "LTL",
+    "EAE",
+    "IDI"
+  ],
+  "key": {
+    "L": {
+      "item": "pneumaticcraft:logistics_core"
+    },
+    "T": {
+      "item": "pneumaticcraft:amadron_tablet"
+    },
+    "E": {
+      "item": "ae2:engineering_processor"
+    },
+    "A": {
+      "item": "ae2:pattern_provider"
+    },
+    "I": {
+      "item": "pneumaticcraft:ingot_iron_compressed"
+    },
+    "D": {
+      "item": "pneumaticcraft:network_api"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "nep:amadron_controller"
+  }
+}

@@ -74,6 +74,27 @@ public final class NepComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
             ENCODED_RITUAL_PATTERN = recipePattern("encoded_ritual_pattern");
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_THERMOPNEUMATIC_PATTERN = recipePattern("encoded_thermopneumatic_pattern");
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_FLUID_MIXING_PATTERN = recipePattern("encoded_fluid_mixing_pattern");
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_REFINING_PATTERN = recipePattern("encoded_refining_pattern");
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_PRESSURE_CHAMBER_PATTERN = recipePattern("encoded_pressure_chamber_pattern");
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_ASSEMBLY_LINE_PATTERN = recipePattern("encoded_assembly_line_pattern");
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_AMADRON_PATTERN = recipePattern("encoded_amadron_pattern");
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EncodedRecipePattern>>
+            ENCODED_ETCHING_PATTERN = recipePattern("encoded_etching_pattern");
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> SOURCE_RECIPE =
             COMPONENTS.registerComponentType("source_recipe", builder -> builder.persistent(ResourceLocation.CODEC)
                     .networkSynchronized(ResourceLocation.STREAM_CODEC));

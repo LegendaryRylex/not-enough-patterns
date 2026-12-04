@@ -117,6 +117,7 @@ var skippableRuntimeMods = [
         oritech: [[group: 'curse.maven', module: 'oritech-1030830'],
                   [group: 'curse.maven', module: 'athena-841890'],
                   [group: 'curse.maven', module: 'oritech-things-1166849']],
+        pnc    : [[group: 'curse.maven', module: 'pneumaticcraft-repressurized-281849']],
 ]
 
 var impliedSkips = [
@@ -173,6 +174,7 @@ var guidePageOwners = [
         ars    : 'ars_nouveau',
         oritech: 'oritech',
         occ    : 'occultism',
+        pnc    : 'pneumaticcraft',
 ]
 var guideFilterMods = (file('src/main/resources/guide_filters').listFiles() ?: [])
         .findAll { it.directory && it.name.startsWith('no_') }
@@ -355,6 +357,8 @@ dependencies {
     optionalMod "curse.maven:oritech-things-1166849:${oritechthings_file}"
     optionalMod "curse.maven:architectury-api-419699:${architectury_file}"
     localRuntime "curse.maven:athena-841890:${athena_file}"
+
+    optionalMod "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file}"
 
     optionalMod "curse.maven:mystical-agriculture-246640:${mysticalagriculture_file}"
     optionalMod "curse.maven:cucumber-272335:${cucumber_file}"

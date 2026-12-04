@@ -24,6 +24,7 @@ import dev.rylex.nep.machine.ManualCraftResult;
 import dev.rylex.nep.machine.ManualRequirement;
 import dev.rylex.nep.machine.ManualStaging;
 import dev.rylex.nep.machine.MatrixEnergyBuffer;
+import dev.rylex.nep.machine.MatrixFluidBuffer;
 import dev.rylex.nep.machine.MatrixGridNode;
 import dev.rylex.nep.machine.MatrixHost;
 import dev.rylex.nep.machine.MatrixRenderHost;
@@ -77,6 +78,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
 
     static final int INPUT_SLOTS = 18;
     static final int OUTPUT_SLOTS = 9;
+    static final int SEQUENCED_TANKS = 4;
 
     static final int FLAG_POWERED = 1;
     static final int FLAG_ROTATING = 2;
@@ -135,8 +137,8 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
         }
     };
 
-    private final AssemblyFluidBuffer fluids =
-            new AssemblyFluidBuffer(NepConfig::createSequencedAssemblyMatrixTankCapacity, () -> {
+    private final MatrixFluidBuffer fluids =
+            new MatrixFluidBuffer(SEQUENCED_TANKS, NepConfig::createSequencedAssemblyMatrixTankCapacity, () -> {
                 setChanged();
                 markScanNeeded();
             });
@@ -161,7 +163,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
     private final IItemHandler machineView =
             MachineItemView.demandLimited(inputBuffer, outputView, this::manualDemandFor);
 
-    private final AssemblyFluidBuffer.OverflowSink fluidOverflow = overflow -> {
+    private final MatrixFluidBuffer.OverflowSink fluidOverflow = overflow -> {
         AEFluidKey key = AEFluidKey.of(overflow);
         return key == null ? 0 : (int) Math.min(overflow.getAmount(), power.dumpToNetwork(key, overflow.getAmount()));
     };
@@ -635,7 +637,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
             }
         }
 
-        int[] tankLeft = new int[AssemblyFluidBuffer.TANKS];
+        int[] tankLeft = new int[SEQUENCED_TANKS];
         for (int tank = 0; tank < tankLeft.length; tank++) {
             tankLeft[tank] = fluids.getFluidInTank(tank).getAmount();
         }
@@ -974,7 +976,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
                 }
             }
         } else if (key instanceof AEFluidKey fluidKey) {
-            for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+            for (int tank = 0; tank < SEQUENCED_TANKS; tank++) {
                 FluidStack held = fluids.getFluidInTank(tank);
                 if (fluidKey.matches(held)) {
                     total += held.getAmount();
@@ -1203,7 +1205,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
         return outputBuffer;
     }
 
-    AssemblyFluidBuffer getFluids() {
+    MatrixFluidBuffer getFluids() {
         return fluids;
     }
 
@@ -1344,7 +1346,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
     }
 
     private void dumpFluidsToNetwork() {
-        for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+        for (int tank = 0; tank < SEQUENCED_TANKS; tank++) {
             FluidStack held = fluids.getFluidInTank(tank);
             if (held.isEmpty()) {
                 continue;
@@ -1407,7 +1409,7 @@ public class SequencedAssemblyMatrixBlockEntity extends KineticBlockEntity
             signature = signature * 31 + stack.what().hashCode();
             signature = signature * 31 + Long.hashCode(stack.amount());
         }
-        for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+        for (int tank = 0; tank < SEQUENCED_TANKS; tank++) {
             FluidStack held = fluids.getFluidInTank(tank);
             signature = signature * 31 + held.getFluid().hashCode();
             signature = signature * 31 + held.getAmount();

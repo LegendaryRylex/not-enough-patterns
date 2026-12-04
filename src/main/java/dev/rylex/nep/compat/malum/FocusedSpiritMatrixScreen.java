@@ -4,6 +4,7 @@ import appeng.api.stacks.GenericStack;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.util.MissingStacks;
@@ -14,6 +15,7 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,19 +30,41 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
 
     private static final String OUTPUT_FULL_HINT = "gui.nep.focused_spirit_matrix.stall.output_full.hint";
     private static final int REFERENCE_FOCUSING_TIME = 900;
-    private static final int TITLE_ON_PANEL = 0x1C2740;
-    private static final int READOUT_TEXT = 0xDCE6F7;
-    private static final int READOUT_DIM = 0x8FA6CE;
+    private static final String THEME = "focused_spirit_matrix";
+    private static final int TEXT_X = 12;
+    private static final int ROW_ONE = 23;
+    private static final int ROW_TWO = 33;
+    private static final int ROW_THREE = 43;
+    private static final int BUTTON_Y = 6;
+    private static final int BAR_TOP = 53;
+    private static final int BAR_THICK = 2;
 
-    private static final int BAR_TRACK = 0x0C1730;
-    private static final int CRAFT_FILL = 0x3E7FE0;
+    private static int labelColour() {
+        return GuiTheme.label(THEME, 0x1C2740);
+    }
+
+    private static int textColour() {
+        return GuiTheme.readout(THEME, 0xDCE6F7);
+    }
+
+    private static int dimColour() {
+        return GuiTheme.colour(THEME, "readout_dim", 0x8FA6CE);
+    }
+
+    private static int barTrack() {
+        return GuiTheme.colour(THEME, "bar_track", 0x0C1730);
+    }
+
+    private static int craftFill() {
+        return GuiTheme.colour(THEME, "bar_fill", 0x3E7FE0);
+    }
 
     private static final int READOUT_RIGHT = FocusedSpiritMatrixMenu.WIDTH - 12;
 
-    private static final int BAR_WIDTH = READOUT_RIGHT - READOUT_X;
+    private static final int BAR_WIDTH = READOUT_RIGHT - BAR_X;
 
     private static final int RING_X = 88;
-    private static final int RING_Y = 71;
+    private static final int RING_Y = 69;
     private static final int RING_SIZE = 36;
     private static final int RING_LIT_U = 200;
     private static final int RING_LIT_V = 0;
@@ -155,6 +179,15 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
                 "gui.nep.focused_spirit_matrix.restock",
                 "gui.nep.focused_spirit_matrix.restock.hint",
                 () -> sendButton(FocusedSpiritMatrixMenu.BUTTON_SPIRIT_RESTOCK));
+        seatButtons();
+    }
+
+    private void seatButtons() {
+        for (GuiEventListener child : children()) {
+            if (child instanceof ReadoutButton button) {
+                button.setY(topPos + BUTTON_Y);
+            }
+        }
     }
 
     private boolean restockOn() {
@@ -200,34 +233,27 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(
-                font, Component.translatable("gui.nep.focused_spirit_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
+                font, Component.translatable("gui.nep.focused_spirit_matrix.title"), 8, 9, labelColour(), false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.focused_spirit_matrix.input"),
                 FocusedSpiritMatrixMenu.INPUT_X,
-                FocusedSpiritMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
+                FocusedSpiritMatrixMenu.INPUT_Y - 11,
+                labelColour(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.focused_spirit_matrix.spirits"),
                 FocusedSpiritMatrixMenu.SPIRIT_X,
-                FocusedSpiritMatrixMenu.SPIRIT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
-        graphics.drawString(
-                font,
-                Component.translatable("gui.nep.focused_spirit_matrix.output"),
-                FocusedSpiritMatrixMenu.OUTPUT_X,
-                FocusedSpiritMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
+                FocusedSpiritMatrixMenu.SPIRIT_Y - 11,
+                labelColour(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 FocusedSpiritMatrixMenu.INV_X,
-                FocusedSpiritMatrixMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                FocusedSpiritMatrixMenu.INV_Y - 11,
+                labelColour(),
                 false);
 
         FocusedSpiritMatrixBlockEntity matrix = menu.matrix();
@@ -235,12 +261,12 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
             return;
         }
 
-        graphics.drawString(font, statusLine(matrix), READOUT_X, LINE_ONE_Y, statusColour(matrix), false);
+        graphics.drawString(font, statusLine(matrix), TEXT_X, ROW_ONE, statusColour(matrix), false);
 
         ItemStack making = matrix.activeResult();
         Component craftingLabel = Component.translatable("gui.nep.focused_spirit_matrix.crafting");
-        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, READOUT_DIM, false);
-        int craftingX = READOUT_X + font.width(craftingLabel) + 4;
+        graphics.drawString(font, craftingLabel, TEXT_X, ROW_TWO, dimColour(), false);
+        int craftingX = TEXT_X + font.width(craftingLabel) + 4;
         long queued = matrix.pendingJobs();
         Component queuedText =
                 queued > 0 ? Component.translatable("gui.nep.focused_spirit_matrix.queued", queued) : Component.empty();
@@ -250,24 +276,24 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
                 : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
         graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+                font, craftingText, craftingX, ROW_TWO, making.isEmpty() ? dimColour() : textColour(), false);
         if (queued > 0) {
-            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
+            drawTrailing(graphics, queuedText, ROW_TWO, craftingX + font.width(craftingText), dimColour());
         }
 
         Component obeliskLine = obeliskLine(matrix);
-        graphics.drawString(font, obeliskLine, READOUT_X, LINE_THREE_Y, READOUT_DIM, false);
+        graphics.drawString(font, obeliskLine, TEXT_X, ROW_THREE, dimColour(), false);
         drawTrailing(
                 graphics,
                 Component.translatable("gui.nep.focused_spirit_matrix.craft_time", matrix.craftTicks()),
-                LINE_THREE_Y,
-                READOUT_X + font.width(obeliskLine),
-                READOUT_DIM);
+                ROW_THREE,
+                TEXT_X + font.width(obeliskLine),
+                dimColour());
 
-        graphics.fill(BAR_X, BAR_Y, BAR_X + BAR_WIDTH, BAR_Y + BAR_HEIGHT, 0xFF000000 | BAR_TRACK);
+        graphics.fill(BAR_X, BAR_TOP, BAR_X + BAR_WIDTH, BAR_TOP + BAR_THICK, 0xFF000000 | barTrack());
         int filled = Math.round(BAR_WIDTH * clamp01(matrix.craftProgress()));
         if (filled > 0) {
-            graphics.fill(BAR_X, BAR_Y, BAR_X + filled, BAR_Y + BAR_HEIGHT, 0xFF000000 | CRAFT_FILL);
+            graphics.fill(BAR_X, BAR_TOP, BAR_X + filled, BAR_TOP + BAR_THICK, 0xFF000000 | craftFill());
         }
     }
 
@@ -407,7 +433,7 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
         if (faulted(matrix)) {
             return READOUT_WARN;
         }
-        return matrix.activeResult().isEmpty() ? READOUT_DIM : READOUT_TEXT;
+        return matrix.activeResult().isEmpty() ? dimColour() : textColour();
     }
 
     @Override
@@ -427,7 +453,7 @@ public class FocusedSpiritMatrixScreen extends MatrixScreen<FocusedSpiritMatrixM
             graphics.renderComponentTooltip(font, emptySpiritTooltip(emptySpirit), mouseX, mouseY);
             return;
         }
-        if (!within(mouseX, mouseY, READOUT_X, LINE_ONE_Y, BAR_WIDTH, READOUT_HEIGHT)) {
+        if (!within(mouseX, mouseY, TEXT_X, ROW_ONE - 1, BAR_WIDTH, READOUT_HEIGHT)) {
             return;
         }
         List<Component> lines = new ArrayList<>();

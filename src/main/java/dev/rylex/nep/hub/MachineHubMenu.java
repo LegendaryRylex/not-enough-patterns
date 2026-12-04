@@ -21,10 +21,10 @@ public class MachineHubMenu extends MachineMenu {
     public static final int BUTTON_REMOVE = 200;
 
     public static final int WIDTH = 216;
-    public static final int HEIGHT = 300;
+    public static final int HEIGHT = 302;
     public static final int SHEET_HEIGHT = 320;
     public static final int PLAYER_INVENTORY_X = 27;
-    public static final int PLAYER_INVENTORY_Y = 217;
+    public static final int PLAYER_INVENTORY_Y = 220;
     public static final int PLAYER_SLOT_X = PLAYER_INVENTORY_X + 1;
     public static final int PLAYER_SLOT_Y = PLAYER_INVENTORY_Y + 1;
     public static final int ROW_X = 9;

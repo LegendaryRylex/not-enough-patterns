@@ -6,7 +6,6 @@ navigation:
   position: 64
 item_ids:
   - nep:sequenced_assembly_controller
-  - nep:sequenced_assembly_linker
   - nep:sequenced_assembly_pattern
 ---
 # <Color id="gold">Sequenced Assembly</Color>
@@ -63,7 +62,7 @@ Results are pushed straight back into the Provider, so no import bus is needed a
 
 <ItemImage id="minecraft:air" scale="0.25"/>
 
-The Controller cannot see your build on its own. The <ItemLink id="nep:sequenced_assembly_linker"/> tells it what is what.
+The Controller cannot see your build on its own. The <ItemLink id="nep:linker"/> tells it what is what. Use the Linker on the Controller first to set it up for Sequenced Assembly.
 
 | Mode | Use it on |
 |---|---|
@@ -71,7 +70,7 @@ The Controller cannot see your build on its own. The <ItemLink id="nep:sequenced
 | Set Output | The Depot at the end |
 | Set Machine | Each station, in recipe step order |
 
-The plan is stored on the Linker as you tag blocks, then applied when you use the Linker on the Controller. Sneak and use cycles the mode, and sneak and use in the air clears the plan.
+The plan is stored on the Linker as you tag blocks, then applied when you use the Linker on the Controller. Sneak and use cycles the mode, and sneak and use in the air clears the plan. Look at a linked Controller, or use it, to see its links. Green lines run to inputs, red lines to outputs and yellow lines to everything else.
 
 > <Color id="yellow">Tag your stations in recipe step order.</Color> Each Deployer is assigned the tool for its own step by that order, so tagging them out of order sends the wrong item to the wrong Deployer.
 

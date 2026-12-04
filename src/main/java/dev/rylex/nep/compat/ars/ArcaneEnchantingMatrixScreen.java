@@ -5,6 +5,7 @@ import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.NepIcons;
 import dev.rylex.nep.client.EnergyGauge;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.util.MissingStacks;
@@ -25,6 +26,8 @@ public class ArcaneEnchantingMatrixScreen extends MatrixScreen<ArcaneEnchantingM
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/arcane_enchanting_matrix.png");
     private static final ResourceLocation SOURCE_GAUGE = Nep.id("textures/gui/source_gauge.png");
 
+    private static final String SCREEN = "arcane_enchanting_matrix";
+    private static final int CATALYST_LABEL_RISE = 13;
     private static final int TITLE_ON_PANEL = 0x3A1C36;
     private static final int READOUT_TEXT = 0xF2E8D0;
     private static final int READOUT_DIM = 0xC8A2BE;
@@ -120,35 +123,30 @@ public class ArcaneEnchantingMatrixScreen extends MatrixScreen<ArcaneEnchantingM
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        int labelColour = GuiTheme.label(SCREEN, TITLE_ON_PANEL);
+        int readoutText = GuiTheme.readout(SCREEN, READOUT_TEXT);
         graphics.drawString(
-                font, Component.translatable("gui.nep.arcane_enchanting_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
+                font, Component.translatable("gui.nep.arcane_enchanting_matrix.title"), 8, 7, labelColour, false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.arcane_enchanting_matrix.input"),
                 ArcaneEnchantingMatrixMenu.INPUT_X,
-                ArcaneEnchantingMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
+                ArcaneEnchantingMatrixMenu.INPUT_Y - 11,
+                labelColour,
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.arcane_enchanting_matrix.catalysts"),
                 ArcaneEnchantingMatrixMenu.CATALYST_X,
-                ArcaneEnchantingMatrixMenu.CATALYST_Y - 10,
-                TITLE_ON_PANEL,
+                ArcaneEnchantingMatrixMenu.CATALYST_Y - CATALYST_LABEL_RISE,
+                labelColour,
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.arcane_enchanting_matrix.output"),
                 ArcaneEnchantingMatrixMenu.OUTPUT_X,
-                ArcaneEnchantingMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
-        graphics.drawString(
-                font,
-                Component.translatable("container.inventory"),
-                ArcaneEnchantingMatrixMenu.INV_X,
-                ArcaneEnchantingMatrixMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                ArcaneEnchantingMatrixMenu.OUTPUT_Y - 11,
+                labelColour,
                 false);
 
         ArcaneEnchantingMatrixBlockEntity matrix = menu.matrix();
@@ -172,7 +170,7 @@ public class ArcaneEnchantingMatrixScreen extends MatrixScreen<ArcaneEnchantingM
                 : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
         graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : readoutText, false);
         if (queued > 0) {
             drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
         }

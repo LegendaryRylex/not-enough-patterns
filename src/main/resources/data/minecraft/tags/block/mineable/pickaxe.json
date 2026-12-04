@@ -72,6 +72,18 @@
     {
       "id": "nep:ritual_controller",
       "required": false
+    },
+    {
+      "id": "nep:pressure_chamber_controller",
+      "required": false
+    },
+    {
+      "id": "nep:amadron_controller",
+      "required": false
+    },
+    {
+      "id": "nep:pressure_matrix",
+      "required": false
     }
   ]
 }

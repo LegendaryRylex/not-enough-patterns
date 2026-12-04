@@ -17,17 +17,17 @@ public class MiniaturizationControllerMenu extends MachineMenu implements Manual
     static final int BUTTON_CLEAR_PENDING = 1;
     static final int BUTTON_CLEAR_BUFFER = 3;
 
-    static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int WIDTH = 200;
+    static final int HEIGHT = 222;
 
     static final int INPUT_X = 8;
     static final int INPUT_Y = 72;
-    static final int INPUT_COLUMNS = 9;
+    static final int INPUT_COLUMNS = 6;
     static final int INPUT_ROWS = 3;
-    static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
-    static final int INV_X = 8;
-    static final int INV_Y = 172;
+    static final int OUTPUT_X = 138;
+    static final int OUTPUT_Y = 72;
+    static final int INV_X = 20;
+    static final int INV_Y = 140;
 
     @Nullable
     private final MiniaturizationControllerBlockEntity controller;
@@ -69,7 +69,7 @@ public class MiniaturizationControllerMenu extends MachineMenu implements Manual
                 ? controller.getOutputBuffer()
                 : new ItemStackHandler(MiniaturizationControllerBlockEntity.OUTPUT_SLOTS);
         for (int col = 0; col < MiniaturizationControllerBlockEntity.OUTPUT_SLOTS; col++) {
-            addSlot(new MachineSlot(output, col, OUTPUT_X + col * 18, OUTPUT_Y) {
+            addSlot(new MachineSlot(output, col, OUTPUT_X + (col % 3) * 18, OUTPUT_Y + (col / 3) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;

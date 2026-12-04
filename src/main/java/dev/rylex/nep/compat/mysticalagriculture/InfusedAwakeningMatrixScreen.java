@@ -4,6 +4,7 @@ import appeng.api.stacks.GenericStack;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import dev.rylex.nep.client.ReadoutButton;
 import dev.rylex.nep.client.StackTint;
@@ -32,6 +33,14 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
     private static final int BAR_TRACK = 0x3D0D0D;
     private static final int CRAFT_FILL = 0xC74F14;
     private static final int TANK_FILL = 0x8CC820;
+
+    private static final String SCREEN = "infused_awakening_matrix";
+    private static final int LINE_ONE_Y = 27;
+    private static final int LINE_TWO_Y = 37;
+    private static final int LINE_THREE_Y = 47;
+    private static final int BAR_Y = 57;
+    private static final int READOUT_RIGHT = 136;
+    private static final int LABEL_Y = 130;
 
     @Nullable
     private ReadoutButton clearPending;
@@ -67,6 +76,37 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
     }
 
     @Override
+    protected int readoutRight() {
+        return READOUT_RIGHT;
+    }
+
+    private static int ink() {
+        return GuiTheme.label(SCREEN, TITLE_ON_PANEL);
+    }
+
+    private static int text() {
+        return GuiTheme.readout(SCREEN, READOUT_TEXT);
+    }
+
+    private static int dim() {
+        return GuiTheme.colour(SCREEN, "dim", READOUT_DIM);
+    }
+
+    private static int warn() {
+        return GuiTheme.colour(SCREEN, "warn", READOUT_WARN);
+    }
+
+    private void drawBar(GuiGraphics graphics, float progress) {
+        int track = 0xFF000000 | GuiTheme.colour(SCREEN, "bar_track", BAR_TRACK);
+        int fill = 0xFF000000 | GuiTheme.colour(SCREEN, "bar_fill", CRAFT_FILL);
+        graphics.fill(BAR_X, BAR_Y, BAR_X + barWidth(), BAR_Y + BAR_HEIGHT, track);
+        int filled = Math.round(barWidth() * clamp01(progress));
+        if (filled > 0) {
+            graphics.fill(BAR_X, BAR_Y, BAR_X + filled, BAR_Y + BAR_HEIGHT, fill);
+        }
+    }
+
+    @Override
     protected void containerTick() {
         super.containerTick();
         InfusedAwakeningMatrixBlockEntity matrix = menu.matrix();
@@ -79,28 +119,13 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(
-                font, Component.translatable("gui.nep.infused_awakening_matrix.title"), 8, 7, TITLE_ON_PANEL, false);
-        graphics.drawString(
-                font,
-                Component.translatable("gui.nep.infused_awakening_matrix.input"),
-                InfusedAwakeningMatrixMenu.INPUT_X,
-                InfusedAwakeningMatrixMenu.INPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
-        graphics.drawString(
-                font,
-                Component.translatable("gui.nep.infused_awakening_matrix.output"),
-                InfusedAwakeningMatrixMenu.OUTPUT_X,
-                InfusedAwakeningMatrixMenu.OUTPUT_Y - 10,
-                TITLE_ON_PANEL,
-                false);
+        graphics.drawString(font, Component.translatable("gui.nep.infused_awakening_matrix.title"), 8, 7, ink(), false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 InfusedAwakeningMatrixMenu.INV_X,
-                InfusedAwakeningMatrixMenu.INV_Y - 10,
-                TITLE_ON_PANEL,
+                LABEL_Y,
+                ink(),
                 false);
 
         InfusedAwakeningMatrixBlockEntity matrix = menu.matrix();
@@ -112,7 +137,7 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
 
         ItemStack making = matrix.activeResult();
         Component craftingLabel = Component.translatable("gui.nep.infused_awakening_matrix.crafting");
-        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, READOUT_DIM, false);
+        graphics.drawString(font, craftingLabel, READOUT_X, LINE_TWO_Y, dim(), false);
         int craftingX = READOUT_X + font.width(craftingLabel) + 4;
         long queued = matrix.pendingJobs();
         Component queuedText = queued > 0
@@ -123,17 +148,16 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
                 ? Component.translatable("gui.nep.infused_awakening_matrix.crafting.idle")
                 : making.getHoverName();
         String craftingText = trim(craftingName, nameLimit);
-        graphics.drawString(
-                font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? READOUT_DIM : READOUT_TEXT, false);
+        graphics.drawString(font, craftingText, craftingX, LINE_TWO_Y, making.isEmpty() ? dim() : text(), false);
         if (queued > 0) {
-            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), READOUT_DIM);
+            drawTrailing(graphics, queuedText, LINE_TWO_Y, craftingX + font.width(craftingText), dim());
         }
 
         Component tankLine = Component.translatable(
                 "gui.nep.infused_awakening_matrix.tanks_line",
                 filledTanks(matrix),
                 InfusedAwakeningMatrixBlockEntity.TANKS);
-        graphics.drawString(font, tankLine, READOUT_X, LINE_THREE_Y, READOUT_DIM, false);
+        graphics.drawString(font, tankLine, READOUT_X, LINE_THREE_Y, dim(), false);
         drawTrailing(
                 graphics,
                 Component.translatable(
@@ -141,9 +165,9 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
                         NepConfig.mysticalInfusedAwakeningMatrixCraftTicks()),
                 LINE_THREE_Y,
                 READOUT_X + font.width(tankLine),
-                READOUT_DIM);
+                dim());
 
-        drawProgressBar(graphics, matrix.craftProgress(), BAR_TRACK, CRAFT_FILL);
+        drawBar(graphics, matrix.craftProgress());
 
         drawTanks(graphics, matrix);
     }
@@ -162,7 +186,7 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
                     InfusedAwakeningMatrixMenu.TANK_HEIGHT,
                     tank.amount(),
                     EssenceTank.capacity(),
-                    StackTint.of(tank.displayStack(), TANK_FILL));
+                    StackTint.of(tank.displayStack(), GuiTheme.colour(SCREEN, "tank_fill", TANK_FILL)));
         }
     }
 
@@ -286,9 +310,9 @@ public class InfusedAwakeningMatrixScreen extends MatrixScreen<InfusedAwakeningM
 
     private static int statusColour(InfusedAwakeningMatrixBlockEntity matrix) {
         if (faulted(matrix)) {
-            return READOUT_WARN;
+            return warn();
         }
-        return matrix.activeResult().isEmpty() ? READOUT_DIM : READOUT_TEXT;
+        return matrix.activeResult().isEmpty() ? dim() : text();
     }
 
     @Override

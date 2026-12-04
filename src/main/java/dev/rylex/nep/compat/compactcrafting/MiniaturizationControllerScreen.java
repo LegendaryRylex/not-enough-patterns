@@ -189,7 +189,7 @@ public class MiniaturizationControllerScreen extends MiniaturizationScreen<Minia
         if (faulted(controller)) {
             return READOUT_WARN;
         }
-        return controller.phase() == MiniaturizationControllerBlockEntity.Phase.IDLE ? READOUT_DIM : READOUT_TEXT;
+        return controller.phase() == MiniaturizationControllerBlockEntity.Phase.IDLE ? READOUT_DIM : readoutText();
     }
 
     @Override

@@ -1,0 +1,15 @@
+{
+  "label": "#3A2E1C",
+  "readout": "#F2E8D0",
+  "colours": {
+    "dim": "#C8A882",
+    "track": "#15141C",
+    "thumb": "#A6A8C4",
+    "slot_border": "#413F54",
+    "slot_face": "#9A9FB4",
+    "slot_highlight": "#F2F2F2",
+    "chip_face": "#34344A",
+    "chip_hover": "#4A4A64",
+    "backdrop": "#1D1C27"
+  }
+}

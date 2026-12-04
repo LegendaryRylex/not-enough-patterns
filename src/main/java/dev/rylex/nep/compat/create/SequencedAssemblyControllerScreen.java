@@ -22,7 +22,12 @@ public class SequencedAssemblyControllerScreen extends AssemblyReadoutScreen<Seq
 
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/sequenced_assembly_controller.png");
     private static final int READOUT_OK = 0x66DD66;
-    private static final int READOUT_RIGHT = 188;
+    private static final int READOUT_RIGHT = 230;
+
+    @Override
+    protected String themeId() {
+        return "sequenced_assembly_controller";
+    }
 
     private SequencedAssemblyState state = SequencedAssemblyState.empty();
     private List<MakingEntry> makingEntries = List.of();
@@ -116,7 +121,7 @@ public class SequencedAssemblyControllerScreen extends AssemblyReadoutScreen<Seq
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         clearHotspots();
-        graphics.drawString(font, Component.translatable("gui.nep.sequenced_assembly.title"), 8, 6, PANEL_TEXT, false);
+        graphics.drawString(font, Component.translatable("gui.nep.sequenced_assembly.title"), 8, 5, titleText(), false);
 
         boolean halted = state.halted();
         boolean blocked = state.outputBlocked();
@@ -139,11 +144,11 @@ public class SequencedAssemblyControllerScreen extends AssemblyReadoutScreen<Seq
         }
         boolean networkFault = network != SequencedAssemblyState.Network.OK;
         boolean fault = halted || blocked || networkFault;
-        graphics.drawString(font, status, 12, 22, fault ? READOUT_FAULT : READOUT_TEXT, false);
+        graphics.drawString(font, status, 12, 25, fault ? READOUT_FAULT : readoutText(), false);
         if (fault) {
             addHotspot(
                     12,
-                    22,
+                    25,
                     font.width(status),
                     font.lineHeight,
                     () -> networkFault ? networkTooltip(network) : statusTooltip(halted, blocked));
@@ -152,7 +157,7 @@ public class SequencedAssemblyControllerScreen extends AssemblyReadoutScreen<Seq
                 graphics,
                 Component.translatable("gui.nep.sequenced_assembly.making"),
                 Component.translatable("gui.nep.sequenced_assembly.making.idle"),
-                31,
+                33,
                 READOUT_RIGHT,
                 makingEntries);
         drawStations(graphics, 49);
@@ -163,29 +168,29 @@ public class SequencedAssemblyControllerScreen extends AssemblyReadoutScreen<Seq
                 font,
                 Component.translatable("gui.nep.sequenced_assembly.input"),
                 SequencedAssemblyControllerMenu.INGREDIENT_X,
-                SequencedAssemblyControllerMenu.INGREDIENT_Y - 10,
-                PANEL_TEXT,
+                SequencedAssemblyControllerMenu.INGREDIENT_Y - 11,
+                panelText(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.sequenced_assembly.output"),
                 SequencedAssemblyControllerMenu.OUTPUT_X,
-                SequencedAssemblyControllerMenu.OUTPUT_Y - 10,
-                PANEL_TEXT,
+                SequencedAssemblyControllerMenu.OUTPUT_Y - 11,
+                panelText(),
                 false);
         graphics.drawString(
                 font,
                 Component.translatable("container.inventory"),
                 SequencedAssemblyControllerMenu.INV_X,
-                SequencedAssemblyControllerMenu.INV_Y - 10,
-                PANEL_TEXT,
+                SequencedAssemblyControllerMenu.INV_Y - 11,
+                panelText(),
                 false);
     }
 
     private void drawStations(GuiGraphics graphics, int iconY) {
         int textY = iconY + 4;
         Component label = Component.translatable("gui.nep.sequenced_assembly.stations");
-        graphics.drawString(font, label, 12, textY, READOUT_TEXT, false);
+        graphics.drawString(font, label, 12, textY, readoutText(), false);
         int x = 12 + font.width(label) + 4;
         if (state.stations().isEmpty()) {
             graphics.drawString(
@@ -193,13 +198,13 @@ public class SequencedAssemblyControllerScreen extends AssemblyReadoutScreen<Seq
                     Component.translatable("gui.nep.sequenced_assembly.stations.none"),
                     x,
                     textY,
-                    READOUT_TEXT,
+                    readoutText(),
                     false);
             return;
         }
         for (SequencedAssemblyState.Station station : state.stations()) {
             if (x + 16 > READOUT_RIGHT) {
-                graphics.drawString(font, "…", x, textY, READOUT_TEXT, false);
+                graphics.drawString(font, "…", x, textY, readoutText(), false);
                 break;
             }
             ItemStack icon = Stations.icon(station.kind());

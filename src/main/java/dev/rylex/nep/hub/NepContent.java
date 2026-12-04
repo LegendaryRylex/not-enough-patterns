@@ -5,13 +5,13 @@ import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.NepConfigGates;
 import dev.rylex.nep.NepCreativeTabs;
+import dev.rylex.nep.linker.LinkProfiles;
 import java.util.List;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
@@ -41,9 +41,6 @@ public final class NepContent {
 
     public static final DeferredItem<BlockItem> MACHINE_HUB_ITEM = ITEMS.registerSimpleBlockItem(MACHINE_HUB);
 
-    public static final DeferredItem<HubLinkerItem> HUB_LINKER =
-            ITEMS.registerItem("hub_linker", HubLinkerItem::new, new Item.Properties().stacksTo(1));
-
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineHubBlockEntity>>
             MACHINE_HUB_BLOCK_ENTITY = BLOCK_ENTITIES.register(
                     "machine_hub", () -> BlockEntityType.Builder.of(MachineHubBlockEntity::new, MACHINE_HUB.get())
@@ -71,7 +68,7 @@ public final class NepContent {
         modBus.addListener(NepContent::registerCapabilities);
         modBus.addListener(NepContent::onBuildCreativeTab);
         NepConfigGates.register(MACHINE_HUB_ITEM, NepConfig::machineHubEnabled);
-        NepConfigGates.register(HUB_LINKER, NepConfig::machineHubEnabled);
+        LinkProfiles.register(HubLinkProfile.INSTANCE);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -86,7 +83,6 @@ public final class NepContent {
     private static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == NepCreativeTabs.MAIN.getKey()) {
             event.accept(MACHINE_HUB_ITEM.get());
-            event.accept(HUB_LINKER.get());
         }
     }
 }

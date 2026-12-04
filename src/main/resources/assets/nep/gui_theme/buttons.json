@@ -1,0 +1,9 @@
+{
+  "shadow": "#2E271C",
+  "face": "#8A8172",
+  "face_hover": "#B09A72",
+  "highlight": "#E6DDC6",
+  "glyph": "#3A2E1C",
+  "glyph_hover": "#8C2A2A",
+  "disabled_overlay": "#80CBBE9E"
+}

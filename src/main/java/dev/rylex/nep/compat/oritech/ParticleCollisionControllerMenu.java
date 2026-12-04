@@ -16,16 +16,16 @@ public class ParticleCollisionControllerMenu extends MachineMenu {
     static final int BUTTON_CLEAR_BUFFER = 3;
 
     static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int HEIGHT = 240;
 
     static final int INPUT_X = 8;
-    static final int INPUT_Y = 72;
+    static final int INPUT_Y = 62;
     static final int INPUT_COLUMNS = 9;
     static final int INPUT_ROWS = 3;
     static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
+    static final int OUTPUT_Y = 128;
     static final int INV_X = 8;
-    static final int INV_Y = 172;
+    static final int INV_Y = 158;
 
     @Nullable
     private final ParticleCollisionControllerBlockEntity controller;

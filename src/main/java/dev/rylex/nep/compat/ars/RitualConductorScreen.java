@@ -2,6 +2,7 @@ package dev.rylex.nep.compat.ars;
 
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepIcons;
+import dev.rylex.nep.client.GuiTheme;
 import dev.rylex.nep.client.MatrixScreen;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,8 @@ public class RitualConductorScreen extends MatrixScreen<RitualConductorMenu> {
 
     private static final ResourceLocation TEXTURE = Nep.id("textures/gui/ritual_conductor.png");
 
+    private static final String SCREEN = "ritual_conductor";
+    private static final int HEADER_RIGHT = 204;
     private static final int TITLE_ON_PANEL = 0x3A2E1C;
     private static final int READOUT_TEXT = 0xF2E8D0;
     private static final int READOUT_DIM = 0xC8A882;
@@ -114,8 +117,13 @@ public class RitualConductorScreen extends MatrixScreen<RitualConductorMenu> {
     }
 
     @Override
+    protected int readoutRight() {
+        return HEADER_RIGHT;
+    }
+
+    @Override
     protected int sheetHeight() {
-        return RitualConductorMenu.HEIGHT;
+        return 256;
     }
 
     @Override
@@ -362,7 +370,12 @@ public class RitualConductorScreen extends MatrixScreen<RitualConductorMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(
-                font, Component.translatable("gui.nep.ritual_conductor.title"), 8, 7, TITLE_ON_PANEL, false);
+                font,
+                Component.translatable("gui.nep.ritual_conductor.title"),
+                8,
+                7,
+                GuiTheme.label(SCREEN, TITLE_ON_PANEL),
+                false);
 
         drawHeader(graphics);
         drawRituals(graphics, mouseX, mouseY);
@@ -528,10 +541,10 @@ public class RitualConductorScreen extends MatrixScreen<RitualConductorMenu> {
             Optional<Zone> hovered = zoneAt(mouseX, mouseY, setting);
             if (overSetting(mouseX, mouseY, setting)) {
                 graphics.fill(
-                        RitualConductorMenu.PANE_X - ARROW_REACH,
-                        y - 2,
+                        RitualConductorMenu.PANE_X - 2,
+                        y - 1,
                         RitualConductorMenu.PANE_RIGHT,
-                        y + RitualConductorMenu.SETTING_HEIGHT - 2,
+                        y + RitualConductorMenu.SETTING_HEIGHT - 1,
                         SETTING_HOVER);
             }
             graphics.drawString(
@@ -589,7 +602,7 @@ public class RitualConductorScreen extends MatrixScreen<RitualConductorMenu> {
         graphics.drawString(
                 font,
                 Component.translatable("gui.nep.ritual_conductor.augments"),
-                RitualConductorMenu.AUGMENT_X,
+                RitualConductorMenu.PANE_X,
                 RitualConductorMenu.AUGMENT_LABEL_Y,
                 READOUT_DIM,
                 false);

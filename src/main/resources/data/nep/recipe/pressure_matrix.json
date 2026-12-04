@@ -1,0 +1,54 @@
+{
+  "type": "pneumaticcraft:pressure_chamber",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "pneumaticcraft"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "nep:pressure_chamber_controller"
+    },
+    {
+      "count": 4,
+      "item": "nep:matrix_circuitry"
+    },
+    {
+      "count": 1,
+      "item": "ae2:molecular_assembler"
+    },
+    {
+      "count": 2,
+      "item": "pneumaticcraft:pneumatic_cylinder"
+    },
+    {
+      "count": 2,
+      "item": "pneumaticcraft:printed_circuit_board"
+    },
+    {
+      "count": 1,
+      "item": "pneumaticcraft:fluid_mixer"
+    },
+    {
+      "count": 1,
+      "item": "pneumaticcraft:uv_light_box"
+    },
+    {
+      "count": 1,
+      "item": "pneumaticcraft:etching_tank"
+    },
+    {
+      "count": 1,
+      "item": "pneumaticcraft:thermopneumatic_processing_plant"
+    }
+  ],
+  "pressure": 4.0,
+  "results": [
+    {
+      "count": 1,
+      "id": "nep:pressure_matrix"
+    }
+  ]
+}

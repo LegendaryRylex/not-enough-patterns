@@ -13,9 +13,11 @@ import dev.rylex.nep.compat.malum.MalumCompat;
 import dev.rylex.nep.compat.mysticalagriculture.MysticalAgricultureCompat;
 import dev.rylex.nep.compat.occultism.OccultismCompat;
 import dev.rylex.nep.compat.oritech.OritechCompat;
+import dev.rylex.nep.compat.pneumaticcraft.PneumaticCraftCompat;
 import dev.rylex.nep.decoder.DecoderContent;
 import dev.rylex.nep.guide.NepRecipes;
 import dev.rylex.nep.hub.NepContent;
+import dev.rylex.nep.linker.NepLinker;
 import dev.rylex.nep.net.NepNetwork;
 import dev.rylex.nep.provider.ImportCardUpgrades;
 import java.util.ArrayList;
@@ -46,12 +48,16 @@ public final class Nep {
     public Nep(IEventBus modBus, ModContainer container, Dist dist) {
         NepSlotSemantics.init();
         container.registerConfig(ModConfig.Type.SERVER, NepConfig.SPEC);
+        if (dist.isClient()) {
+            container.registerConfig(ModConfig.Type.CLIENT, NepClientConfig.SPEC, "nep-client.toml");
+        }
         modBus.addListener(ModConfigEvent.Loading.class, NepConfig::onConfigLoaded);
         modBus.addListener(ModConfigEvent.Reloading.class, NepConfig::onConfigLoaded);
         NepComponents.COMPONENTS.register(modBus);
-        NepItems.ITEMS.register(modBus);
+        NepItems.register(modBus);
         NepCreativeTabs.TABS.register(modBus);
         NepContent.register(modBus);
+        NepLinker.register(modBus);
         DecoderContent.register(modBus);
         NepRecipes.init(modBus);
         modBus.addListener(NepNetwork::registerPayloads);
@@ -66,6 +72,7 @@ public final class Nep {
         integrate("ars_nouveau", "Ars Nouveau", () -> ArsCompat.init(modBus, dist));
         integrate("occultism", "Occultism", () -> OccultismCompat.init(modBus, dist));
         integrate("oritech", "Oritech", () -> OritechCompat.init(modBus, dist));
+        integrate("pneumaticcraft", "PneumaticCraft", () -> PneumaticCraftCompat.init(modBus, dist));
         integrate("extendedae", "ExtendedAE", () -> ExtendedAeCompat.init(modBus, dist));
         if (dist.isClient()) {
             NepClient.init(container, modBus);

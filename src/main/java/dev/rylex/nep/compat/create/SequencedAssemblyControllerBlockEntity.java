@@ -14,6 +14,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.compat.create.SequencedAssemblyControllerBlock.ControllerStatus;
+import dev.rylex.nep.linker.LinkedController;
 import dev.rylex.nep.machine.ComparatorSignal;
 import dev.rylex.nep.machine.MachineItemView;
 import dev.rylex.nep.machine.ManualCraftHost;
@@ -21,6 +22,7 @@ import dev.rylex.nep.machine.ManualCraftOutcome;
 import dev.rylex.nep.machine.ManualCraftResult;
 import dev.rylex.nep.machine.ManualRequirement;
 import dev.rylex.nep.machine.ManualStaging;
+import dev.rylex.nep.machine.MatrixFluidBuffer;
 import dev.rylex.nep.machine.PushingCpus;
 import dev.rylex.nep.machine.ReturnDirections;
 import dev.rylex.nep.pattern.SequencedAssemblyPattern;
@@ -72,7 +74,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class SequencedAssemblyControllerBlockEntity extends BlockEntity
-        implements MenuProvider, Clearable, ManualCraftHost {
+        implements MenuProvider, Clearable, ManualCraftHost, LinkedController {
 
     private static final String INPUT_KEY = "Input";
     private static final String OUTPUT_KEY = "Output";
@@ -126,8 +128,10 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
         };
     }
 
-    private final AssemblyFluidBuffer fluids =
-            new AssemblyFluidBuffer(NepConfig::createSequencedAssemblyTankCapacity, this::setChanged);
+    private final MatrixFluidBuffer fluids = new MatrixFluidBuffer(
+            SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS,
+            NepConfig::createSequencedAssemblyTankCapacity,
+            this::setChanged);
 
     private final IItemHandler machineView = MachineItemView.feedable(buffer, null);
 
@@ -165,7 +169,7 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
 
     private final SequencedAssemblyRequester requester = new SequencedAssemblyRequester(this);
 
-    private final AssemblyFluidBuffer.OverflowSink fluidOverflow = overflow -> {
+    private final MatrixFluidBuffer.OverflowSink fluidOverflow = overflow -> {
         AEFluidKey key = AEFluidKey.of(overflow);
         return key == null
                 ? 0
@@ -639,7 +643,7 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
                 }
             }
         } else if (key instanceof AEFluidKey fluidKey) {
-            for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+            for (int tank = 0; tank < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; tank++) {
                 FluidStack staged = fluids.getFluidInTank(tank);
                 if (fluidKey.matches(staged)) {
                     total += staged.getAmount();
@@ -1342,8 +1346,8 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
     }
 
     List<FluidStack> stagedFluids() {
-        List<FluidStack> staged = new ArrayList<>(AssemblyFluidBuffer.TANKS);
-        for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+        List<FluidStack> staged = new ArrayList<>(SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS);
+        for (int tank = 0; tank < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; tank++) {
             staged.add(fluids.getFluidInTank(tank).copy());
         }
         return staged;
@@ -1513,7 +1517,7 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
                 continue;
             }
             FluidStack held = tank.getFluidInTank(0);
-            for (int source = 0; source < AssemblyFluidBuffer.TANKS; source++) {
+            for (int source = 0; source < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; source++) {
                 FluidStack buffered = fluids.getFluidInTank(source);
                 if (buffered.isEmpty() || !activeFluidAllowed(active, buffered)) {
                     continue;
@@ -1588,7 +1592,7 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
     }
 
     private void dumpFluidsToNetwork() {
-        for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+        for (int tank = 0; tank < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; tank++) {
             FluidStack held = fluids.getFluidInTank(tank);
             if (held.isEmpty()) {
                 continue;
@@ -1653,18 +1657,19 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
         syncLinks();
     }
 
-    @Nullable
-    BlockPos linkedInput() {
-        return input;
-    }
-
-    @Nullable
-    BlockPos linkedOutput() {
-        return output;
-    }
-
-    List<BlockPos> linkedMachines() {
-        return List.copyOf(machines);
+    @Override
+    public List<Line> linkLines() {
+        List<Line> lines = new ArrayList<>(machines.size() + 2);
+        if (input != null) {
+            lines.add(new Line(input, Role.INPUT));
+        }
+        for (BlockPos machine : machines) {
+            lines.add(new Line(machine, Role.OTHER));
+        }
+        if (output != null) {
+            lines.add(new Line(output, Role.OUTPUT));
+        }
+        return lines;
     }
 
     private void syncLinks() {
@@ -1818,7 +1823,7 @@ public class SequencedAssemblyControllerBlockEntity extends BlockEntity
 
     private int stagedFluid(SequencedAssemblyResolver.FluidDemand demand) {
         int total = 0;
-        for (int tank = 0; tank < AssemblyFluidBuffer.TANKS; tank++) {
+        for (int tank = 0; tank < SequencedAssemblyMatrixBlockEntity.SEQUENCED_TANKS; tank++) {
             FluidStack held = fluids.getFluidInTank(tank);
             if (demand.ingredient().test(held)) {
                 total += held.getAmount();

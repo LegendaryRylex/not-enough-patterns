@@ -1,6 +1,7 @@
 package dev.rylex.nep.data;
 
 import dev.rylex.nep.Nep;
+import dev.rylex.nep.linker.NepLinker;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +23,9 @@ public class NepItemModels extends ItemModelProvider {
     private static final List<String> SPIRIT_BOOK_WORKS = List.of("crusher", "crystallizer");
     private static final ResourceLocation SPIRIT_BOOK_PROPERTY = Nep.id("bound_spirit");
 
+    private static final String LINKER = "linker";
+    private static final List<String> LINKER_PROFILES = List.of("assembly", "accelerator", "pressure_chamber");
+
     public NepItemModels(PackOutput output, ExistingFileHelper existing) {
         super(output, Nep.MOD_ID, existing);
     }
@@ -39,6 +43,10 @@ public class NepItemModels extends ItemModelProvider {
     private void flatItem(String path) {
         if (SPIRIT_BOOK.equals(path)) {
             spiritBook();
+            return;
+        }
+        if (LINKER.equals(path)) {
+            linker();
             return;
         }
         String texture = BORROWED_TEXTURES.get(path);
@@ -63,6 +71,19 @@ public class NepItemModels extends ItemModelProvider {
                         .model(model)
                         .end();
             }
+        }
+    }
+
+    private void linker() {
+        ItemModelBuilder base = singleTexture(LINKER, mcLoc("item/generated"), "layer0", Nep.id("item/" + LINKER));
+        int index = 0;
+        for (String profile : LINKER_PROFILES) {
+            String variant = LINKER + "_" + profile;
+            ModelFile model = singleTexture(variant, mcLoc("item/generated"), "layer0", Nep.id("item/" + variant));
+            base.override()
+                    .predicate(NepLinker.PROFILE_PROPERTY, ++index)
+                    .model(model)
+                    .end();
         }
     }
 }

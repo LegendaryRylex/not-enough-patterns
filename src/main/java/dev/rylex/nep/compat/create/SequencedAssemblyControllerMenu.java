@@ -19,23 +19,23 @@ public class SequencedAssemblyControllerMenu extends MachineMenu implements Manu
     static final int BUTTON_CLEAR_PENDING = 2;
     static final int BUTTON_FILL_TANK = 3;
 
-    static final int WIDTH = 200;
-    static final int HEIGHT = 266;
-    static final int TEXTURE_HEIGHT = 288;
+    static final int WIDTH = 242;
+    static final int HEIGHT = 239;
+    static final int TEXTURE_HEIGHT = 256;
     static final int INGREDIENT_X = 8;
     static final int INGREDIENT_Y = 82;
     static final int INGREDIENT_COLUMNS = 6;
     static final int INGREDIENT_ROWS = 3;
     private static final int INPUT_END = INGREDIENT_COLUMNS * INGREDIENT_ROWS;
-    static final int OUTPUT_X = 19;
-    static final int OUTPUT_Y = 147;
-    static final int INV_X = 19;
-    static final int INV_Y = 182;
-    static final int TANK_X = 122;
+    static final int OUTPUT_X = 182;
+    static final int OUTPUT_Y = 82;
+    static final int INV_X = 41;
+    static final int INV_Y = 157;
+    static final int TANK_X = 121;
     static final int TANK_Y = 82;
-    static final int TANK_WIDTH = 16;
+    static final int TANK_WIDTH = 12;
     static final int TANK_HEIGHT = 52;
-    static final int TANK_STEP = 18;
+    static final int TANK_STEP = 14;
     static final int SEPARATOR_Y = 168;
     private static final int STATE_INTERVAL = 2;
 
@@ -58,7 +58,7 @@ public class SequencedAssemblyControllerMenu extends MachineMenu implements Manu
         IItemHandler input = controller != null ? controller.getBuffer() : new ItemStackHandler(INPUT_END);
         IItemHandler output = controller != null ? controller.getOutputBuffer() : new ItemStackHandler(9);
         addGrid(input, INGREDIENT_COLUMNS, INGREDIENT_ROWS, INGREDIENT_X, INGREDIENT_Y, false);
-        addGrid(output, 9, 1, OUTPUT_X, OUTPUT_Y, true);
+        addGrid(output, 3, 3, OUTPUT_X, OUTPUT_Y, true);
 
         addPlayerInventory(playerInv, INV_X, INV_Y);
     }

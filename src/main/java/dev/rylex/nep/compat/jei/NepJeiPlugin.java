@@ -16,6 +16,7 @@ import dev.rylex.nep.compat.malum.MalumJeiCompat;
 import dev.rylex.nep.compat.mysticalagriculture.MysticalJeiCompat;
 import dev.rylex.nep.compat.occultism.OccultismJeiCompat;
 import dev.rylex.nep.compat.oritech.OritechJeiCompat;
+import dev.rylex.nep.compat.pneumaticcraft.PneumaticJeiCompat;
 import dev.rylex.nep.compat.viewer.EncodableCategories;
 import java.util.ArrayList;
 import java.util.List;
@@ -203,5 +204,6 @@ public final class NepJeiPlugin implements IModPlugin {
             new Integration("malum", MalumJeiCompat::source, MalumJeiCompat::addManualTransfers),
             new Integration("ars_nouveau", ArsJeiCompat::source, ArsJeiCompat::addManualTransfers),
             new Integration("oritech", OritechJeiCompat::source, OritechJeiCompat::addManualTransfers),
-            new Integration("occultism", OccultismJeiCompat::source, OccultismJeiCompat::addManualTransfers));
+            new Integration("occultism", OccultismJeiCompat::source, OccultismJeiCompat::addManualTransfers),
+            new Integration("pneumaticcraft", PneumaticJeiCompat::source, PneumaticJeiCompat::addManualTransfers));
 }

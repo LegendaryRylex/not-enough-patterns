@@ -7,6 +7,7 @@ import appeng.api.stacks.AEKey;
 import com.mojang.serialization.Codec;
 import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
+import dev.rylex.nep.linker.LinkedController;
 import dev.rylex.nep.util.SubLevels;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,13 +22,18 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -37,7 +43,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
-public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
+public class MachineHubBlockEntity extends BlockEntity implements MenuProvider, LinkedController {
 
     private static final Codec<List<HubLink>> LINKS_CODEC = HubLink.CODEC.listOf();
     private static final String LINKS_KEY = "Links";
@@ -74,6 +80,21 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
 
     public List<HubLink> links() {
         return List.copyOf(links);
+    }
+
+    @Override
+    public List<Line> linkLines() {
+        return links.stream()
+                .map(link -> new Line(link.pos(), role(link.role())))
+                .toList();
+    }
+
+    private static Role role(HubRole role) {
+        return switch (role) {
+            case INPUT -> Role.INPUT;
+            case OUTPUT -> Role.OUTPUT;
+            case BOTH -> Role.OTHER;
+        };
     }
 
     public boolean routing() {
@@ -279,6 +300,9 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
         links.addAll(updated);
         forgetUnlinkedCaches();
         setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
         int after = node.channelDemand();
         if (before == after) {
             return;
@@ -328,19 +352,18 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         node.save(tag);
+        writeLinks(tag, registries);
+    }
+
+    private void writeLinks(CompoundTag tag, HolderLookup.Provider registries) {
         LINKS_CODEC
                 .encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), List.copyOf(links))
                 .resultOrPartial(error -> Nep.LOGGER.warn("Machine Hub links could not be saved: {}", error))
                 .ifPresent(encoded -> tag.put(LINKS_KEY, encoded));
     }
 
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        node.load(tag);
+    private void readLinks(CompoundTag tag, HolderLookup.Provider registries) {
         links.clear();
-        itemCaches.clear();
-        fluidCaches.clear();
         if (!tag.contains(LINKS_KEY, Tag.TAG_LIST)) {
             return;
         }
@@ -348,6 +371,38 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
                 .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(LINKS_KEY))
                 .resultOrPartial(error -> Nep.LOGGER.warn("Machine Hub links could not be read: {}", error))
                 .ifPresent(links::addAll);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        writeLinks(tag, registries);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        readLinks(tag, registries);
+    }
+
+    @Override
+    public void onDataPacket(
+            Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        readLinks(packet.getTag(), registries);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        node.load(tag);
+        itemCaches.clear();
+        fluidCaches.clear();
+        readLinks(tag, registries);
     }
 
     @Override

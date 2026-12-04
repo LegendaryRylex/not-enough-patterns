@@ -36,18 +36,18 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private static final int READOUT_TEXT = 0xF2E8D0;
     private static final int READOUT_DIM = 0xC8A882;
     private static final int READOUT_ERROR = 0xFF5555;
-    private static final int SCROLL_TRACK = 0xFF1A1410;
-    private static final int SCROLL_THUMB = 0xFFC8A882;
+    private static final int SCROLL_TRACK = 0xFF15141C;
+    private static final int SCROLL_THUMB = 0xFFA6A8C4;
 
-    private static final int SLOT_BORDER = 0xFF2E271C;
-    private static final int SLOT_FACE = 0xFF8A8172;
-    private static final int SLOT_HIGHLIGHT = 0xFFE6DDC6;
-    private static final int CHIP_FACE = 0xFF3A342B;
-    private static final int CHIP_HOVER = 0xFF574E40;
-    private static final int PANEL_BACKDROP = 0xFF141210;
-    private static final int FILTER_BACKDROP = 0xA0141210;
+    private static final int SLOT_BORDER = 0xFF413F54;
+    private static final int SLOT_FACE = 0xFF9A9FB4;
+    private static final int SLOT_HIGHLIGHT = 0xFFF2F2F2;
+    private static final int CHIP_FACE = 0xFF34344A;
+    private static final int CHIP_HOVER = 0xFF4A4A64;
+    private static final int PANEL_BACKDROP = 0xFF1D1C27;
+    private static final int FILTER_BACKDROP = 0xA01D1C27;
 
-    private static final int ROLE_X = 11;
+    private static final int ROLE_X = 12;
     private static final int ICON_X = 25;
     private static final int NAME_X = 45;
     private static final int CONFIG_X = 171;
@@ -56,6 +56,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private static final int MINIMUM_THUMB = 12;
 
     private static final int MINIMUM_HEIGHT = 240;
+    private static final String SCREEN = "machine_hub";
     private static final int MAXIMUM_EXTRA_ROWS = 8;
     private static final int BAND_TOP = 40;
     private static final int BAND_BOTTOM = 190;
@@ -69,7 +70,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private static final int PANEL_VALUE_X = 81;
     private static final int PANEL_HEADER_Y = 24;
     private static final int PANEL_COORDS_Y = 42;
-    private static final int INVENTORY_LABEL_GAP = 11;
+    private static final int INVENTORY_LABEL_GAP = 12;
 
     private static final int CHIP_WIDTH = 108;
     private static final int CHIP_HEIGHT = 12;
@@ -139,11 +140,22 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         }
     }
 
-    private void applyLayout() {
+    private static int rowsAt(int panelHeight) {
+        int shift = MachineHubMenu.HEIGHT - panelHeight;
+        return Math.max(1, (MachineHubMenu.SCROLL_HEIGHT - shift) / MachineHubMenu.ROW_HEIGHT);
+    }
+
+    private int fittedHeight() {
         int tallest = MachineHubMenu.HEIGHT + MAXIMUM_EXTRA_ROWS * MachineHubMenu.ROW_HEIGHT;
-        imageHeight = Math.max(MINIMUM_HEIGHT, Math.min(tallest, height));
+        int extraRows = Math.max(0, state.entries().size() - rowsAt(MINIMUM_HEIGHT));
+        int wanted = MINIMUM_HEIGHT + extraRows * MachineHubMenu.ROW_HEIGHT;
+        return Math.max(MINIMUM_HEIGHT, Math.min(wanted, Math.min(tallest, height)));
+    }
+
+    private void applyLayout() {
+        imageHeight = fittedHeight();
         int shift = MachineHubMenu.HEIGHT - imageHeight;
-        visibleRows = Math.max(1, (MachineHubMenu.SCROLL_HEIGHT - shift) / MachineHubMenu.ROW_HEIGHT);
+        visibleRows = rowsAt(imageHeight);
         scrollHeight = visibleRows * MachineHubMenu.ROW_HEIGHT;
         inventoryLabelY = MachineHubMenu.PLAYER_INVENTORY_Y - INVENTORY_LABEL_GAP - shift;
         for (int index = 0; index < slotBaseY.length; index++) {
@@ -157,6 +169,9 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
 
     public void acceptState(MachineHubState state) {
         this.state = state;
+        if (minecraft != null && fittedHeight() != imageHeight) {
+            rebuildWidgets();
+        }
         scroll = Math.min(scroll, maxScroll());
         if (panelEntry() == null) {
             panelPos = null;
@@ -263,6 +278,22 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
 
     private int shownRows() {
         return Math.min(state.entries().size(), visibleRows);
+    }
+
+    private static int ink() {
+        return GuiTheme.label(SCREEN, TITLE_ON_PANEL);
+    }
+
+    private static int text() {
+        return GuiTheme.readout(SCREEN, READOUT_TEXT);
+    }
+
+    private static int dim() {
+        return GuiTheme.colour(SCREEN, "dim", READOUT_DIM);
+    }
+
+    private static int argb(String key, int fallbackArgb) {
+        return 0xFF000000 | GuiTheme.colour(SCREEN, key, fallbackArgb & 0xFFFFFF);
     }
 
     private int thumbHeight() {
@@ -555,8 +586,8 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, Component.translatable("gui.nep.machine_hub.title"), 8, 7, TITLE_ON_PANEL, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TITLE_ON_PANEL, false);
+        graphics.drawString(font, Component.translatable("gui.nep.machine_hub.title"), 11, 6, ink(), false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, ink(), false);
 
         MachineHubState.Entry panel = panelEntry();
         if (panel != null) {
@@ -581,12 +612,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
             graphics.drawString(font, error, READOUT_X, LINE_ONE_Y, READOUT_ERROR, false);
         } else if (entries.isEmpty()) {
             graphics.drawString(
-                    font,
-                    Component.translatable("gui.nep.machine_hub.empty"),
-                    READOUT_X,
-                    LINE_ONE_Y,
-                    READOUT_DIM,
-                    false);
+                    font, Component.translatable("gui.nep.machine_hub.empty"), READOUT_X, LINE_ONE_Y, dim(), false);
         } else if (maxScroll() > 0) {
             graphics.drawString(
                     font,
@@ -594,7 +620,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                             "gui.nep.machine_hub.linked_scrolled", scroll + 1, scroll + shownRows(), entries.size()),
                     READOUT_X,
                     LINE_ONE_Y,
-                    READOUT_DIM,
+                    dim(),
                     false);
         } else {
             graphics.drawString(
@@ -602,7 +628,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                     Component.translatable("gui.nep.machine_hub.linked", entries.size()),
                     READOUT_X,
                     LINE_ONE_Y,
-                    READOUT_DIM,
+                    dim(),
                     false);
         }
 
@@ -617,9 +643,9 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     private void drawScrollbar(GuiGraphics graphics) {
         int x = MachineHubMenu.SCROLL_X;
         int right = x + MachineHubMenu.SCROLL_WIDTH;
-        graphics.fill(x, MachineHubMenu.ROW_Y, right, MachineHubMenu.ROW_Y + scrollHeight, SCROLL_TRACK);
+        graphics.fill(x, MachineHubMenu.ROW_Y, right, MachineHubMenu.ROW_Y + scrollHeight, argb("track", SCROLL_TRACK));
         int top = thumbY();
-        graphics.fill(x + 1, top, right - 1, top + thumbHeight(), SCROLL_THUMB);
+        graphics.fill(x + 1, top, right - 1, top + thumbHeight(), argb("thumb", SCROLL_THUMB));
     }
 
     private static Component entryName(MachineHubState.Entry entry) {
@@ -629,23 +655,24 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
     }
 
     private void drawRow(GuiGraphics graphics, MachineHubState.Entry entry, int y) {
-        graphics.drawString(font, entry.role().glyph(), ROLE_X, y + 3, READOUT_TEXT, false);
+        graphics.drawString(font, entry.role().glyph(), ROLE_X, y + 3, text(), false);
         if (!entry.icon().isEmpty()) {
             graphics.renderFakeItem(entry.icon(), ICON_X, y);
         }
         Component name = entryName(entry);
-        int colour = entry.healthy() ? READOUT_TEXT : READOUT_WARN;
+        int colour = entry.healthy() ? text() : READOUT_WARN;
         graphics.drawString(font, trim(name, CONFIG_X - NAME_X - 4), NAME_X, y + 3, colour, false);
         boolean configured = !entry.insertFilter().isEmpty()
                 || !entry.returnFilter().isEmpty()
                 || entry.face() != null
                 || entry.priority() != 0;
-        graphics.drawString(font, NepIcons.CONFIG, CONFIG_X, y + 3, configured ? SCROLL_THUMB : READOUT_DIM, false);
-        graphics.drawString(font, NepIcons.REMOVE, REMOVE_X, y + 3, READOUT_DIM, false);
+        graphics.drawString(
+                font, NepIcons.CONFIG, CONFIG_X, y + 3, configured ? argb("thumb", SCROLL_THUMB) : dim(), false);
+        graphics.drawString(font, NepIcons.REMOVE, REMOVE_X, y + 3, dim(), false);
     }
 
     private void drawPanel(GuiGraphics graphics, MachineHubState.Entry entry, int mouseX, int mouseY) {
-        graphics.fill(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, panel.bottom(), PANEL_BACKDROP);
+        graphics.fill(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, panel.bottom(), argb("backdrop", PANEL_BACKDROP));
 
         if (!entry.icon().isEmpty()) {
             graphics.renderFakeItem(entry.icon(), PANEL_LABEL_X, PANEL_HEADER_Y - 2);
@@ -656,16 +683,16 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                 trim(name, nameRight() - PANEL_LABEL_X - 26),
                 PANEL_LABEL_X + 20,
                 PANEL_HEADER_Y + 2,
-                READOUT_TEXT,
+                text(),
                 false);
         if (!panel.compact()) {
-            graphics.drawString(font, coords(entry), PANEL_LABEL_X, PANEL_COORDS_Y, READOUT_DIM, false);
+            graphics.drawString(font, coords(entry), PANEL_LABEL_X, PANEL_COORDS_Y, dim(), false);
         }
 
         drawLabel(graphics, "gui.nep.machine_hub.panel.role", panel.roleY());
         drawChip(
                 graphics, PANEL_VALUE_X, panel.roleY(), CHIP_WIDTH, entry.role().displayName(), mouseX, mouseY);
-        graphics.drawString(font, entry.role().glyph(), PANEL_LABEL_X + 48, panel.roleY() + 2, READOUT_TEXT, false);
+        graphics.drawString(font, entry.role().glyph(), PANEL_LABEL_X + 48, panel.roleY() + 2, text(), false);
 
         drawLabel(graphics, "gui.nep.machine_hub.panel.face", panel.faceY());
         drawChip(graphics, PANEL_VALUE_X, panel.faceY(), CHIP_WIDTH, faceName(entry.face()), mouseX, mouseY);
@@ -674,12 +701,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         drawChip(graphics, PRIORITY_DOWN_X, panel.priorityY(), STEP_WIDTH, Component.literal("−"), mouseX, mouseY);
         String priority = String.valueOf(entry.priority());
         graphics.drawString(
-                font,
-                priority,
-                PRIORITY_CENTRE_X - font.width(priority) / 2,
-                panel.priorityY() + 2,
-                READOUT_TEXT,
-                false);
+                font, priority, PRIORITY_CENTRE_X - font.width(priority) / 2, panel.priorityY() + 2, text(), false);
         drawChip(graphics, PRIORITY_UP_X, panel.priorityY(), STEP_WIDTH, Component.literal("+"), mouseX, mouseY);
 
         for (FilterSection section : filterSections) {
@@ -713,12 +735,7 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         int slotsY = section.slotsY();
         boolean used = section.used().test(entry);
         graphics.drawString(
-                font,
-                Component.translatable(labelKey),
-                PANEL_LABEL_X,
-                labelY + 2,
-                used ? READOUT_TEXT : READOUT_DIM,
-                false);
+                font, Component.translatable(labelKey), PANEL_LABEL_X, labelY + 2, used ? text() : dim(), false);
         drawChip(
                 graphics,
                 MODE_X,
@@ -730,9 +747,11 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
                 mouseY);
         for (int slot = 0; slot < HubFilter.SIZE; slot++) {
             int x = FILTER_X + slot * FILTER_SLOT;
-            graphics.fill(x, slotsY, x + FILTER_SLOT, slotsY + FILTER_SLOT, SLOT_BORDER);
-            graphics.fill(x + 1, slotsY + 1, x + FILTER_SLOT, slotsY + FILTER_SLOT, SLOT_HIGHLIGHT);
-            graphics.fill(x + 1, slotsY + 1, x + FILTER_SLOT - 1, slotsY + FILTER_SLOT - 1, SLOT_FACE);
+            graphics.fill(x, slotsY, x + FILTER_SLOT, slotsY + FILTER_SLOT, argb("slot_border", SLOT_BORDER));
+            graphics.fill(
+                    x + 1, slotsY + 1, x + FILTER_SLOT, slotsY + FILTER_SLOT, argb("slot_highlight", SLOT_HIGHLIGHT));
+            graphics.fill(
+                    x + 1, slotsY + 1, x + FILTER_SLOT - 1, slotsY + FILTER_SLOT - 1, argb("slot_face", SLOT_FACE));
             AEKey key = filter.keys().get(slot);
             if (key != null) {
                 graphics.renderFakeItem(display(key), x + 1, slotsY + 1);
@@ -740,19 +759,28 @@ public class MachineHubScreen extends MatrixScreen<MachineHubMenu> {
         }
         if (!used) {
             graphics.fill(
-                    FILTER_X, slotsY, FILTER_X + HubFilter.SIZE * FILTER_SLOT, slotsY + FILTER_SLOT, FILTER_BACKDROP);
+                    FILTER_X,
+                    slotsY,
+                    FILTER_X + HubFilter.SIZE * FILTER_SLOT,
+                    slotsY + FILTER_SLOT,
+                    (0xA0000000 | GuiTheme.colour(SCREEN, "backdrop", PANEL_BACKDROP & 0xFFFFFF)));
         }
     }
 
     private void drawLabel(GuiGraphics graphics, String key, int y) {
-        graphics.drawString(font, Component.translatable(key), PANEL_LABEL_X, y + 2, READOUT_DIM, false);
+        graphics.drawString(font, Component.translatable(key), PANEL_LABEL_X, y + 2, dim(), false);
     }
 
     private void drawChip(GuiGraphics graphics, int x, int y, int width, Component text, int mouseX, int mouseY) {
         boolean hovered = within(mouseX, mouseY, x, y, width, CHIP_HEIGHT);
-        graphics.fill(x, y, x + width, y + CHIP_HEIGHT, hovered ? CHIP_HOVER : CHIP_FACE);
+        graphics.fill(
+                x,
+                y,
+                x + width,
+                y + CHIP_HEIGHT,
+                hovered ? argb("chip_hover", CHIP_HOVER) : argb("chip_face", CHIP_FACE));
         String plain = trim(text, width - 6);
-        graphics.drawString(font, plain, x + (width - font.width(plain)) / 2, y + 2, READOUT_TEXT, false);
+        graphics.drawString(font, plain, x + (width - font.width(plain)) / 2, y + 2, text(), false);
     }
 
     private static ItemStack display(AEKey key) {

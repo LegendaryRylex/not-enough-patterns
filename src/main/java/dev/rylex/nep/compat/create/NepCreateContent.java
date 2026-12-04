@@ -7,6 +7,7 @@ import dev.rylex.nep.NepCreativeTabs;
 import dev.rylex.nep.decoder.DecoderContent;
 import dev.rylex.nep.decoder.DecoderModule;
 import dev.rylex.nep.decoder.EncodingModuleItem;
+import dev.rylex.nep.linker.LinkProfiles;
 import dev.rylex.nep.machine.MatrixStatus;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -56,9 +57,6 @@ final class NepCreateContent {
             BlockBehaviour.Properties.of().strength(2.0F).requiresCorrectToolForDrops());
 
     static final DeferredItem<BlockItem> CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem(CONTROLLER);
-
-    static final DeferredItem<SequencedAssemblyLinkerItem> LINKER = ITEMS.registerItem(
-            "sequenced_assembly_linker", SequencedAssemblyLinkerItem::new, new Item.Properties().stacksTo(1));
 
     static final DeferredBlock<SequencedAssemblyMatrixBlock> MATRIX = BLOCKS.registerBlock(
             "sequenced_assembly_matrix",
@@ -130,7 +128,7 @@ final class NepCreateContent {
         ATTACHMENTS.register(modBus);
         modBus.addListener(NepCreateContent::onBuildCreativeTab);
         NepConfigGates.register(CONTROLLER_ITEM, NepConfig::createSequencedAssembly);
-        NepConfigGates.register(LINKER, NepConfig::createSequencedAssembly);
+        LinkProfiles.register(AssemblyLinkProfile.INSTANCE);
         NepConfigGates.register(MATRIX_ITEM, NepConfig::createSequencedAssemblyMatrix);
     }
 
@@ -138,7 +136,6 @@ final class NepCreateContent {
         if (event.getTabKey() == NepCreativeTabs.MAIN.getKey()) {
             event.accept(CONTROLLER_ITEM.get());
             event.accept(MATRIX_ITEM.get());
-            event.accept(LINKER.get());
             event.accept(HARDENED_OBSIDIAN_PLATE.get());
         }
     }

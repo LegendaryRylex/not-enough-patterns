@@ -163,12 +163,12 @@
             },
             "from": [
                 15,
-                11.8,
+                12.166666,
                 6
             ],
             "to": [
                 15.5,
-                13,
+                12.999999,
                 13
             ]
         },
@@ -195,12 +195,12 @@
             },
             "from": [
                 15,
-                9.6,
+                10.333333,
                 6
             ],
             "to": [
                 15.5,
-                10.8,
+                11.166666,
                 13
             ]
         },
@@ -227,12 +227,12 @@
             },
             "from": [
                 15,
-                7.4,
+                8.5,
                 6
             ],
             "to": [
                 15.5,
-                8.6,
+                9.333333,
                 13
             ]
         },
@@ -259,12 +259,12 @@
             },
             "from": [
                 15,
-                5.2,
+                6.6666665,
                 6
             ],
             "to": [
                 15.5,
-                6.3999996,
+                7.5,
                 13
             ]
         },
@@ -287,6 +287,38 @@
                 },
                 "west": {
                     "texture": "#module4"
+                }
+            },
+            "from": [
+                15,
+                4.833333,
+                6
+            ],
+            "to": [
+                15.5,
+                5.6666665,
+                13
+            ]
+        },
+        {
+            "faces": {
+                "down": {
+                    "texture": "#module5"
+                },
+                "east": {
+                    "texture": "#module5"
+                },
+                "north": {
+                    "texture": "#module5"
+                },
+                "south": {
+                    "texture": "#module5"
+                },
+                "up": {
+                    "texture": "#module5"
+                },
+                "west": {
+                    "texture": "#module5"
                 }
             },
             "from": [
@@ -296,39 +328,7 @@
             ],
             "to": [
                 15.5,
-                4.2,
-                13
-            ]
-        },
-        {
-            "faces": {
-                "down": {
-                    "texture": "#module5"
-                },
-                "east": {
-                    "texture": "#module5"
-                },
-                "north": {
-                    "texture": "#module5"
-                },
-                "south": {
-                    "texture": "#module5"
-                },
-                "up": {
-                    "texture": "#module5"
-                },
-                "west": {
-                    "texture": "#module5"
-                }
-            },
-            "from": [
-                0.5,
-                11.8,
-                6
-            ],
-            "to": [
-                1,
-                13,
+                3.8333333,
                 13
             ]
         },
@@ -355,12 +355,12 @@
             },
             "from": [
                 0.5,
-                9.6,
+                12.166666,
                 6
             ],
             "to": [
                 1,
-                10.8,
+                12.999999,
                 13
             ]
         },
@@ -387,12 +387,12 @@
             },
             "from": [
                 0.5,
-                7.4,
+                10.333333,
                 6
             ],
             "to": [
                 1,
-                8.6,
+                11.166666,
                 13
             ]
         },
@@ -419,12 +419,12 @@
             },
             "from": [
                 0.5,
-                5.2,
+                8.5,
                 6
             ],
             "to": [
                 1,
-                6.3999996,
+                9.333333,
                 13
             ]
         },
@@ -451,12 +451,44 @@
             },
             "from": [
                 0.5,
-                3,
+                6.6666665,
                 6
             ],
             "to": [
                 1,
-                4.2,
+                7.5,
+                13
+            ]
+        },
+        {
+            "faces": {
+                "down": {
+                    "texture": "#module10"
+                },
+                "east": {
+                    "texture": "#module10"
+                },
+                "north": {
+                    "texture": "#module10"
+                },
+                "south": {
+                    "texture": "#module10"
+                },
+                "up": {
+                    "texture": "#module10"
+                },
+                "west": {
+                    "texture": "#module10"
+                }
+            },
+            "from": [
+                0.5,
+                4.833333,
+                6
+            ],
+            "to": [
+                1,
+                5.6666665,
                 13
             ]
         },
@@ -1258,6 +1290,7 @@
         "frame": "nep:block/machine/nep/frame",
         "module0": "nep:block/machine/nep/module/actually_additions_encoding_module",
         "module1": "nep:block/machine/nep/module/apothic_enchanting_encoding_module",
+        "module10": "nep:block/machine/nep/module/pneumaticcraft_encoding_module",
         "module2": "nep:block/machine/nep/module/ars_nouveau_encoding_module",
         "module3": "nep:block/machine/nep/module/compact_crafting_encoding_module",
         "module4": "nep:block/machine/nep/module/create_encoding_module",

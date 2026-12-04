@@ -6,7 +6,7 @@ navigation:
   position: 4
 item_ids:
   - nep:machine_hub
-  - nep:hub_linker
+  - nep:linker
 ---
 # <Color id="aqua">Machine Hub</Color>
 
@@ -43,7 +43,7 @@ The Hub is that single place. It takes the whole pattern and hands each ingredie
 
   <Row>
     <ItemImage id="nep:machine_hub" scale="1.5"/>
-    <ItemImage id="nep:hub_linker" scale="1.5"/>
+    <ItemImage id="nep:linker" scale="1.5"/>
   </Row>
 </Column>
 
@@ -57,11 +57,11 @@ Scanning again keeps whatever you configured for a machine it finds a second tim
 
 The <Color id="aqua">?</Color> at the top right brings you back to this page. Every machine in the mod carries it in that same corner.
 
-The scan spreads from block to touching block, so it only ever finds parts of the machine the Hub is up against. It travels freely through <Color id="yellow">machine parts</Color>, meaning any modded block that carries a block entity of its own, but only once that block's mod has shown the scan a part of the machine: every trail of trust starts at the Hub's own face. A machine standing two blocks over, from a mod the Hub is not touching, is left alone. A vanilla block entity only counts when it holds something and stands directly against the Hub, and common player storage, chests, barrels and shulker boxes, is never picked up by a scan at all; link those with the <ItemLink id="nep:hub_linker"/> if you really mean it.
+The scan spreads from block to touching block, so it only ever finds parts of the machine the Hub is up against. It travels freely through <Color id="yellow">machine parts</Color>, meaning any modded block that carries a block entity of its own, but only once that block's mod has shown the scan a part of the machine: every trail of trust starts at the Hub's own face. A machine standing two blocks over, from a mod the Hub is not touching, is left alone. A vanilla block entity only counts when it holds something and stands directly against the Hub, and common player storage, chests, barrels and shulker boxes, is never picked up by a scan at all; link those with the <ItemLink id="nep:linker"/> if you really mean it.
 
 Everything else is casing. Casing is only stepped through for a short run at a time, set by `Casing Depth` and reset at every machine part, and only when it belongs to a mod the scan already trusts or when the run starts against the Hub itself. That is what lets the scan cross a wall to the hatch on the other side without ever wandering off into terrain or a mod's decorative blocks. It turns back at anything on an ME network, so the Provider feeding the Hub is never picked up. Reach is capped by `Link Range` and total work by `Scan Budget`.
 
-For anything the scan gets wrong, or a machine sat among other inventories you do not want touched, use the <ItemLink id="nep:hub_linker"/> instead. Sneak and use it in the air to pick a role, use it on each block you want, then use it on the Hub to apply the whole plan at once. Using it on an already-planned block takes that block back out.
+For anything the scan gets wrong, or a machine sat among other inventories you do not want touched, use the <ItemLink id="nep:linker"/> instead. Sneak and use it in the air to pick a role, use it on each block you want, then use it on the Hub to apply the whole plan at once. Using it on an already-planned block takes that block back out. If the Linker is set up for another machine, use it on the Hub first to switch it back. Look at a linked Hub, or use it, to see its links. Green lines run to inputs, red lines to outputs and yellow lines to everything else.
 
 Sneak and use a <Color id="yellow">wrench</Color> on a Hub to take it back once it is set up. The Hub goes straight into your inventory carrying every link and everything configured for them, and placing it again restores each link that is still in range of where you put it. Breaking the Hub instead gives you a plain one, with nothing remembered.
 

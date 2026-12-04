@@ -4,24 +4,33 @@ import appeng.api.crafting.EncodedPatternDecoder;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.crafting.PatternDetailsHelper;
 import appeng.api.upgrades.Upgrades;
+import dev.rylex.nep.pattern.AmadronPattern;
 import dev.rylex.nep.pattern.AndesiteCraftingPattern;
 import dev.rylex.nep.pattern.ApparatusPattern;
+import dev.rylex.nep.pattern.AssemblyLinePattern;
 import dev.rylex.nep.pattern.AtomicReconstructionPattern;
 import dev.rylex.nep.pattern.AwakeningPattern;
 import dev.rylex.nep.pattern.EmpoweringPattern;
 import dev.rylex.nep.pattern.EnchantingPattern;
+import dev.rylex.nep.pattern.EtchingPattern;
+import dev.rylex.nep.pattern.FluidMixingPattern;
 import dev.rylex.nep.pattern.FusionCraftingPattern;
 import dev.rylex.nep.pattern.ImbuementPattern;
 import dev.rylex.nep.pattern.InfusionPattern;
 import dev.rylex.nep.pattern.MechanicalCraftingPattern;
 import dev.rylex.nep.pattern.MiniaturizationPattern;
 import dev.rylex.nep.pattern.ParticleCollisionPattern;
+import dev.rylex.nep.pattern.PressureChamberPattern;
+import dev.rylex.nep.pattern.RefiningPattern;
 import dev.rylex.nep.pattern.RitualPattern;
 import dev.rylex.nep.pattern.RuneworkingPattern;
 import dev.rylex.nep.pattern.SequencedAssemblyPattern;
 import dev.rylex.nep.pattern.SpiritFocusingPattern;
 import dev.rylex.nep.pattern.SpiritInfusionPattern;
+import dev.rylex.nep.pattern.ThermopneumaticPattern;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -80,8 +89,33 @@ public final class NepItems {
 
     public static final DeferredItem<Item> RITUAL_PATTERN = pattern("ritual_pattern", RitualPattern::new);
 
+    public static final DeferredItem<Item> THERMOPNEUMATIC_PATTERN =
+            pattern("thermopneumatic_pattern", ThermopneumaticPattern::new);
+
+    public static final DeferredItem<Item> FLUID_MIXING_PATTERN =
+            pattern("fluid_mixing_pattern", FluidMixingPattern::new);
+
+    public static final DeferredItem<Item> REFINING_PATTERN = pattern("refining_pattern", RefiningPattern::new);
+
+    public static final DeferredItem<Item> PRESSURE_CHAMBER_PATTERN =
+            pattern("pressure_chamber_pattern", PressureChamberPattern::new);
+
+    public static final DeferredItem<Item> ASSEMBLY_LINE_PATTERN =
+            pattern("assembly_line_pattern", AssemblyLinePattern::new);
+
+    public static final DeferredItem<Item> AMADRON_PATTERN = pattern("amadron_pattern", AmadronPattern::new);
+    public static final DeferredItem<Item> ETCHING_PATTERN = pattern("etching_pattern", EtchingPattern::new);
+
     public static final DeferredItem<Item> IMPORT_CARD =
             ITEMS.registerItem("import_card", Upgrades::createUpgradeCardItem, new Item.Properties());
 
+    public static final ResourceLocation STANDALONE_IMPORT_CARD_ID =
+            ResourceLocation.fromNamespaceAndPath("ae2importcard", "import_card");
+
     public static final DeferredItem<Item> MATRIX_CIRCUITRY = ITEMS.registerSimpleItem("matrix_circuitry");
+
+    public static void register(IEventBus modBus) {
+        ITEMS.addAlias(STANDALONE_IMPORT_CARD_ID, IMPORT_CARD.getId());
+        ITEMS.register(modBus);
+    }
 }

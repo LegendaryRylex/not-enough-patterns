@@ -17,22 +17,23 @@ public class InfusedAwakeningMatrixMenu extends MachineMenu implements ManualCra
     static final int BUTTON_CLEAR_PENDING = 1;
     static final int BUTTON_CLEAR_BUFFER = 3;
 
-    static final int WIDTH = 176;
-    static final int HEIGHT = 256;
+    static final int WIDTH = 198;
+    static final int HEIGHT = 228;
 
     static final int INPUT_X = 8;
-    static final int INPUT_Y = 72;
+    static final int INPUT_Y = 75;
     static final int INPUT_COLUMNS = 6;
     static final int INPUT_ROWS = 3;
-    static final int TANK_X = 122;
-    static final int TANK_Y = 73;
-    static final int TANK_WIDTH = 6;
-    static final int TANK_HEIGHT = 51;
-    static final int TANK_SPACING = 12;
-    static final int OUTPUT_X = 8;
-    static final int OUTPUT_Y = 137;
-    static final int INV_X = 8;
-    static final int INV_Y = 172;
+    static final int TANK_X = 148;
+    static final int TANK_Y = 23;
+    static final int TANK_WIDTH = 9;
+    static final int TANK_HEIGHT = 42;
+    static final int TANK_SPACING = 11;
+    static final int OUTPUT_X = 138;
+    static final int OUTPUT_Y = 75;
+    static final int INV_X = 19;
+    static final int OUTPUT_COLUMNS = 3;
+    static final int INV_Y = 145;
 
     @Nullable
     private final InfusedAwakeningMatrixBlockEntity matrix;
@@ -73,12 +74,17 @@ public class InfusedAwakeningMatrixMenu extends MachineMenu implements ManualCra
                 ? matrix.getOutputBuffer()
                 : new ItemStackHandler(InfusedAwakeningMatrixBlockEntity.OUTPUT_SLOTS);
         for (int col = 0; col < InfusedAwakeningMatrixBlockEntity.OUTPUT_SLOTS; col++) {
-            addSlot(new MachineSlot(output, col, OUTPUT_X + col * 18, OUTPUT_Y) {
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return false;
-                }
-            });
+            addSlot(
+                    new MachineSlot(
+                            output,
+                            col,
+                            OUTPUT_X + (col % OUTPUT_COLUMNS) * 18,
+                            OUTPUT_Y + (col / OUTPUT_COLUMNS) * 18) {
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+                            return false;
+                        }
+                    });
         }
 
         addPlayerInventory(playerInv, INV_X, INV_Y);

@@ -17,27 +17,27 @@ public class ArcaneEnchantingMatrixMenu extends MachineMenu implements ManualCra
     static final int BUTTON_CLEAR_PENDING = 1;
     static final int BUTTON_CLEAR_BUFFER = 3;
 
-    static final int WIDTH = 204;
-    static final int HEIGHT = 289;
-    static final int SHEET_HEIGHT = 512;
+    static final int WIDTH = 238;
+    static final int HEIGHT = 240;
+    static final int SHEET_HEIGHT = 256;
 
-    static final int INPUT_X = 8;
+    static final int INPUT_X = 12;
     static final int INPUT_Y = 72;
     static final int INPUT_COLUMNS = 8;
     static final int INPUT_ROWS = 3;
-    static final int ACCELERATE_X = 158;
-    static final int ACCELERATE_Y = 81;
-    static final int DAMPEN_X = 158;
-    static final int DAMPEN_Y = 99;
-    static final int GAUGE_X = 180;
-    static final int GAUGE_Y = 73;
-    static final int CATALYST_X = 21;
-    static final int CATALYST_Y = 140;
-    static final int CATALYST_COLUMNS = 9;
-    static final int OUTPUT_X = 21;
-    static final int OUTPUT_Y = 170;
-    static final int INV_X = 21;
-    static final int INV_Y = 205;
+    static final int ACCELERATE_X = 209;
+    static final int ACCELERATE_Y = 168;
+    static final int DAMPEN_X = 209;
+    static final int DAMPEN_Y = 186;
+    static final int GAUGE_X = 13;
+    static final int GAUGE_Y = 160;
+    static final int CATALYST_X = 172;
+    static final int CATALYST_Y = 74;
+    static final int CATALYST_COLUMNS = 3;
+    static final int OUTPUT_X = 39;
+    static final int OUTPUT_Y = 138;
+    static final int INV_X = 39;
+    static final int INV_Y = 159;
 
     @Nullable
     private final ArcaneEnchantingMatrixBlockEntity matrix;

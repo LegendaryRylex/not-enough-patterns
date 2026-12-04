@@ -223,6 +223,34 @@ public final class NepConfig {
     private static ModConfigSpec.IntValue ORITECH_CONTROLLER_ME_DRAIN;
     private static ModConfigSpec.IntValue ORITECH_CONTROLLER_IDLE_ME_DRAIN;
     private static ModConfigSpec.IntValue ORITECH_CONTROLLER_CHANNELS;
+    private static ModConfigSpec.BooleanValue PNC_OVERRIDE;
+    private static ModConfigSpec.BooleanValue PNC_THERMO_PLANT;
+    private static ModConfigSpec.BooleanValue PNC_FLUID_MIXER;
+    private static ModConfigSpec.BooleanValue PNC_REFINERY;
+    private static ModConfigSpec.BooleanValue PNC_ASSEMBLY_LINE;
+    private static ModConfigSpec.BooleanValue PNC_PRESSURE_CONTROLLER;
+    private static ModConfigSpec.BooleanValue PNC_AMADRON_CONTROLLER;
+    private static ModConfigSpec.BooleanValue PNC_CONTROLLER_AUTO_REQUEST;
+    private static ModConfigSpec.IntValue PNC_CONTROLLER_LINK_RANGE;
+    private static ModConfigSpec.IntValue PNC_CONTROLLER_ME_DRAIN;
+    private static ModConfigSpec.IntValue PNC_CONTROLLER_IDLE_ME_DRAIN;
+    private static ModConfigSpec.IntValue PNC_CONTROLLER_CHANNELS;
+    private static ModConfigSpec.BooleanValue PNC_PRESSURE_MATRIX;
+    private static ModConfigSpec.BooleanValue PNC_MATRIX_AUTO_REQUEST;
+    private static ModConfigSpec.IntValue PNC_MATRIX_CRAFT_TICKS;
+    private static ModConfigSpec.IntValue PNC_MATRIX_AIR_COST;
+    private static ModConfigSpec.IntValue PNC_MATRIX_CHAMBER_AIR;
+    private static ModConfigSpec.IntValue PNC_MATRIX_PCB_AIR;
+    private static ModConfigSpec.IntValue PNC_MATRIX_UV_EXPOSURE;
+    private static ModConfigSpec.IntValue PNC_MATRIX_TANK_CAPACITY;
+    private static ModConfigSpec.IntValue PNC_MATRIX_ME_DRAIN;
+    private static ModConfigSpec.IntValue PNC_MATRIX_IDLE_ME_DRAIN;
+    private static ModConfigSpec.IntValue PNC_MATRIX_CHANNELS;
+    private static ModConfigSpec.IntValue PNC_MATRIX_ETCHING_SLOTS;
+    private static ModConfigSpec.BooleanValue PNC_MATRIX_ETCHING_HEAT;
+    private static ModConfigSpec.BooleanValue PNC_MATRIX_THERMO_PLANT;
+    private static ModConfigSpec.BooleanValue PNC_MATRIX_THERMO_HEAT;
+    private static ModConfigSpec.BooleanValue PNC_MATRIX_MIXER_TIME;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -1333,6 +1361,8 @@ public final class NepConfig {
         builder.pop();
         builder.pop();
 
+        definePneumaticcraft(builder);
+
         builder.pop();
 
         builder.comment("Pattern behaviour outside any one integration.")
@@ -1344,6 +1374,150 @@ public final class NepConfig {
                         "Patterns that keep an ingredient instead of consuming it, such as Deploying and Filling, are refused: a Processing Pattern has no way to say an ingredient comes back, and converting one would consume the tool on every craft.")
                 .translation("nep.configuration.patterns.processingPatternConversion")
                 .define("processingPatternConversion", true);
+        builder.pop();
+    }
+
+    private static void definePneumaticcraft(ModConfigSpec.Builder builder) {
+        builder.comment("PneumaticCraft: Repressurized integration.")
+                .translation("nep.configuration.modules.pneumaticcraft")
+                .push("pneumaticcraft");
+        PNC_OVERRIDE = builder.comment(
+                        "Master override for PneumaticCraft integration.",
+                        "When disabled, every PneumaticCraft module below is disabled regardless of its own toggle.")
+                .translation("nep.configuration.modules.pneumaticcraft.override")
+                .define("allow_pneumaticcraft_module", true);
+        PNC_THERMO_PLANT = builder.comment(
+                        "Thermopneumatic Processing Module: Encodes Thermopneumatic Processing Plant recipes as patterns, and lets a pattern provider push them into the plant.",
+                        "The plant only takes a pattern while its tank and slot hold nothing that would start a different recipe. It still needs its own pressure and heat.")
+                .translation("nep.configuration.modules.pneumaticcraft.thermoPlant")
+                .define("thermoPlant", true);
+        PNC_FLUID_MIXER = builder.comment(
+                        "Fluid Mixing Module: Encodes Fluid Mixer recipes as patterns, and lets a pattern provider push them into the mixer with each fluid going to its own tank.")
+                .translation("nep.configuration.modules.pneumaticcraft.fluidMixer")
+                .define("fluidMixer", true);
+        PNC_REFINERY = builder.comment(
+                        "Refining Module: Encodes Refinery recipes as patterns, and lets a pattern provider push them into a Refinery Controller.",
+                        "The Refinery only takes a pattern when its stack of Refinery Outputs is the height the recipe needs.")
+                .translation("nep.configuration.modules.pneumaticcraft.refinery")
+                .define("refinery", true);
+        PNC_ASSEMBLY_LINE = builder.comment(
+                        "Assembly Controllers take Assembly Line Patterns straight from a Pattern Provider. Each push puts one craft's input on the Assembly Platform.",
+                        "A Controller only takes patterns for its installed program, one craft at a time, and the export IO Unit drops the result into the inventory beside it.")
+                .translation("nep.configuration.modules.pneumaticcraft.assemblyLine")
+                .define("assemblyLine", true);
+
+        builder.comment("PneumaticCraft Controllers:")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers")
+                .push("controllers");
+        PNC_PRESSURE_CONTROLLER = builder.comment(
+                        "The Pressure Chamber Controller runs Pressure Chamber recipes on a real Pressure Chamber: it feeds a whole recipe through the chamber's import Interface, then takes the result back through its export Interface.",
+                        "It links to the chamber's Valve with the Linker.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.pressureChamber")
+                .define("pressureChamber", true);
+        PNC_AMADRON_CONTROLLER = builder.comment(
+                        "The Amadron Controller places Amadron orders from patterns: a drone collects the payment from the Controller and delivers the goods back into it.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.amadron")
+                .define("amadron", true);
+        PNC_CONTROLLER_AUTO_REQUEST = builder.comment(
+                        "Treats each Controller as a requester, allowing it to auto-pull, auto-craft, and auto-request a set of recipe ingredients from the ME network when a craft it owes is left without materials.",
+                        "When disabled, a Controller left short of materials stalls until you restock it by hand.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.autoRequest")
+                .define("autoRequest", true);
+        PNC_CONTROLLER_LINK_RANGE = builder.comment(
+                        "Maximum distance, in blocks, that a linked Pressure Chamber Valve or Assembly Controller may sit from its Controller.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.linkRange")
+                .defineInRange("linkRange", 64, 1, 256);
+        PNC_CONTROLLER_ME_DRAIN = builder.comment(
+                        "Energy a Controller draws from its ME network while a craft is running, in AE per tick.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.meNetworkDrain")
+                .defineInRange("meNetworkDrain", 20, 0, 1_000_000);
+        PNC_CONTROLLER_IDLE_ME_DRAIN = builder.comment(
+                        "Energy a Controller draws from its ME network while idle, in AE per tick. This standing cost is read once when the Controller joins a network, so changing it needs a world reload.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.idleMeNetworkDrain")
+                .defineInRange("idleMeNetworkDrain", 5, 0, 1_000_000);
+        PNC_CONTROLLER_CHANNELS = builder.comment(
+                        "Channels each Controller takes up on its ME network. Any value above 8 has to pass through dense cables.",
+                        "This is read once when the Controller joins a network, so changing it needs a world reload. Set to 0 for a Controller that takes up no channels at all.")
+                .translation("nep.configuration.modules.pneumaticcraft.controllers.meNetworkChannels")
+                .defineInRange("meNetworkChannels", 1, 0, 128);
+        builder.pop();
+        builder.comment("PneumaticCraft Matrices:")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices")
+                .push("matrices");
+        PNC_PRESSURE_MATRIX = builder.comment(
+                        "The Pressure Matrix runs Pressure Chamber, Fluid Mixer and Thermopneumatic Processing Plant recipes and PCB etching inside a single block, with no chamber, mixer, plant, UV Light Box or Etching Tank to build.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.pressureMatrix")
+                .define("pressureMatrix", true);
+        PNC_MATRIX_AUTO_REQUEST = builder.comment(
+                        "Treats each Matrix as a requester, allowing it to auto-pull, auto-craft, and auto-request a set of recipe ingredients from the ME network when a craft it owes is left without materials.",
+                        "When disabled, a Matrix left short of materials stalls until you restock it by hand.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.autoRequest")
+                .define("autoRequest", true);
+        PNC_MATRIX_CRAFT_TICKS = builder.comment(
+                        "Ticks a Pressure Chamber craft takes in a Matrix, and a Thermopneumatic or etching one when its heat setting is off. 20 ticks is one second.",
+                        "A craft only moves forward on ticks when a neighbouring air handler has the pressure it needs.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.craftTicks")
+                .defineInRange("craftTicks", 20, 1, 24_000);
+        PNC_MATRIX_AIR_COST = builder.comment(
+                        "Air every Matrix craft uses, as a percentage of the amounts below.",
+                        "0 makes crafts free, but the neighbouring air handler still needs the recipe's pressure.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.airCost")
+                .defineInRange("airCostPercent", 100, 0, 10_000);
+        PNC_MATRIX_CHAMBER_AIR = builder.comment(
+                        "Air a Pressure Chamber recipe uses in the Pressure Matrix, in mL per bar of the recipe's pressure.",
+                        "Fluid Mixer recipes use what a real Fluid Mixer would at the recipe's pressure.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.chamberAir")
+                .defineInRange("chamberAirPerBar", 1_000, 0, 1_000_000);
+        PNC_MATRIX_PCB_AIR = builder.comment(
+                        "Air one board uses when the Pressure Matrix etches it, in mL. Etching needs at least 1 bar beside the Matrix, as a UV Light Box does.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.pcbAir")
+                .defineInRange("pcbAir", 2_000, 0, 1_000_000);
+        PNC_MATRIX_UV_EXPOSURE = builder.comment(
+                        "UV exposure the Pressure Matrix gives each board before etching it, in percent.",
+                        "PneumaticCraft's own rule decides each board: one exposed to N percent comes out whole N + 1 times in 100, so at 100 no board fails.",
+                        "A failed board goes to the ME network and the Matrix pulls a fresh set of ingredients for another try.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.uvExposure")
+                .defineInRange("uvExposure", 90, 1, 100);
+        PNC_MATRIX_TANK_CAPACITY = builder.comment("Size of each of a Matrix's fluid tanks, in mB.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.tankCapacity")
+                .defineInRange("tankCapacity", 16_000, 1_000, 1_000_000);
+        PNC_MATRIX_ME_DRAIN = builder.comment(
+                        "Energy a Matrix draws from its ME network while crafting, in AE per tick. Progress stops whenever the network cannot supply this much power.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.meNetworkDrain")
+                .defineInRange("meNetworkDrain", 500, 0, 1_000_000);
+        PNC_MATRIX_IDLE_ME_DRAIN = builder.comment(
+                        "Energy a Matrix draws from its ME network while idle, in AE per tick. This standing cost is read once when the Matrix joins a network, so changing it needs a world reload.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.idleMeNetworkDrain")
+                .defineInRange("idleMeNetworkDrain", 10, 0, 1_000_000);
+        PNC_MATRIX_CHANNELS = builder.comment(
+                        "Channels each Matrix takes up on its ME network. Any value above 8 has to pass through dense cables.",
+                        "This is read once when the Matrix joins a network, so changing it needs a world reload. Set to 0 for a Matrix that takes up no channels at all.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.meNetworkChannels")
+                .defineInRange("meNetworkChannels", 15, 0, 128);
+        PNC_MATRIX_ETCHING_SLOTS = builder.comment(
+                        "Boards a Matrix etches at the same time. Each leaves as soon as it is done.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.etchingSlots")
+                .defineInRange("etchingSlots", 25, 1, 64);
+        PNC_MATRIX_ETCHING_HEAT = builder.comment(
+                        "Makes etching follow the Matrix's temperature as an Etching Tank does: about 2.5 minutes a board when cold, 30 seconds when hot, and etching cools the Matrix.",
+                        "When disabled, every board takes the craft ticks setting, whatever the temperature.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.etchingUsesHeat")
+                .define("etchingUsesHeat", true);
+        PNC_MATRIX_THERMO_PLANT = builder.comment(
+                        "Lets the Pressure Matrix run Thermopneumatic Processing Plant recipes, and take Thermopneumatic Patterns.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.thermoPlant")
+                .define("thermoPlant", true);
+        PNC_MATRIX_THERMO_HEAT = builder.comment(
+                        "Makes Thermopneumatic recipes in a Matrix need their temperature range, run faster above its minimum, use heat and take air as the real plant does.",
+                        "When disabled, they ignore temperature and take the craft ticks setting like a Pressure Chamber craft.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.thermoPlantUsesHeat")
+                .define("thermoPlantUsesHeat", true);
+        PNC_MATRIX_MIXER_TIME = builder.comment(
+                        "Makes a Fluid Mixer craft in a Matrix take the recipe's own processing time.",
+                        "When disabled, it takes the craft ticks setting.")
+                .translation("nep.configuration.modules.pneumaticcraft.matrices.mixerRecipeTime")
+                .define("mixerRecipeTime", true);
+        builder.pop();
         builder.pop();
     }
 
@@ -1512,7 +1686,9 @@ public final class NepConfig {
         warnIdleAboveActive("Occultism Matrix", OCCULTISM_MATRIX_IDLE_ME_DRAIN, OCCULTISM_MATRIX_ME_DRAIN);
         warnIdleAboveActive("Ritual Controller", RITUAL_CONTROLLER_IDLE_ME_DRAIN, RITUAL_CONTROLLER_ME_DRAIN);
         warnIdleAboveActive("Oritech Matrix", ORITECH_MATRIX_IDLE_ME_DRAIN, ORITECH_MATRIX_ME_DRAIN);
+        warnIdleAboveActive("PneumaticCraft Matrix", PNC_MATRIX_IDLE_ME_DRAIN, PNC_MATRIX_ME_DRAIN);
         warnIdleAboveActive("Oritech Controller", ORITECH_CONTROLLER_IDLE_ME_DRAIN, ORITECH_CONTROLLER_ME_DRAIN);
+        warnIdleAboveActive("PneumaticCraft Controllers", PNC_CONTROLLER_IDLE_ME_DRAIN, PNC_CONTROLLER_ME_DRAIN);
         int minimumStress = CREATE_SEQUENCED_ASSEMBLY_MATRIX_STRESS_MINIMUM.get();
         int maximumStress = CREATE_SEQUENCED_ASSEMBLY_MATRIX_STRESS.get();
         if (minimumStress > maximumStress) {
@@ -2374,6 +2550,130 @@ public final class NepConfig {
 
     public static int occultismRitualControllerChannels() {
         return SPEC.isLoaded() ? RITUAL_CONTROLLER_CHANNELS.get() : RITUAL_CONTROLLER_CHANNELS.getDefault();
+    }
+
+    public static boolean pneumaticcraftOverride() {
+        return SPEC.isLoaded() && PNC_OVERRIDE.get();
+    }
+
+    public static boolean pneumaticcraftThermoPlant() {
+        return pneumaticcraftOverride() && PNC_THERMO_PLANT.get();
+    }
+
+    public static boolean pneumaticcraftFluidMixer() {
+        return pneumaticcraftOverride() && PNC_FLUID_MIXER.get();
+    }
+
+    public static boolean pneumaticcraftRefinery() {
+        return pneumaticcraftOverride() && PNC_REFINERY.get();
+    }
+
+    public static boolean pneumaticcraftPressureController() {
+        return pneumaticcraftOverride() && PNC_PRESSURE_CONTROLLER.get();
+    }
+
+    public static boolean pneumaticcraftAssemblyLine() {
+        return pneumaticcraftOverride() && PNC_ASSEMBLY_LINE.get();
+    }
+
+    public static boolean pneumaticcraftAmadronController() {
+        return pneumaticcraftOverride() && PNC_AMADRON_CONTROLLER.get();
+    }
+
+    public static boolean pneumaticcraftControllerAutoRequest() {
+        return pneumaticcraftOverride() && PNC_CONTROLLER_AUTO_REQUEST.get();
+    }
+
+    public static int pneumaticcraftControllerLinkRange() {
+        return SPEC.isLoaded() ? PNC_CONTROLLER_LINK_RANGE.get() : PNC_CONTROLLER_LINK_RANGE.getDefault();
+    }
+
+    public static int pneumaticcraftControllerMeDrain() {
+        return SPEC.isLoaded() ? PNC_CONTROLLER_ME_DRAIN.get() : PNC_CONTROLLER_ME_DRAIN.getDefault();
+    }
+
+    public static int pneumaticcraftControllerIdleMeDrain() {
+        return clampedIdle(PNC_CONTROLLER_IDLE_ME_DRAIN, pneumaticcraftControllerMeDrain());
+    }
+
+    public static int pneumaticcraftControllerChannels() {
+        return SPEC.isLoaded() ? PNC_CONTROLLER_CHANNELS.get() : PNC_CONTROLLER_CHANNELS.getDefault();
+    }
+
+    public static boolean pneumaticcraftPressureMatrix() {
+        return pneumaticcraftOverride() && PNC_PRESSURE_MATRIX.get();
+    }
+
+    public static boolean pneumaticcraftPressureChamberPatterns() {
+        return pneumaticcraftPressureController() || pneumaticcraftPressureMatrix();
+    }
+
+    public static boolean pneumaticcraftFluidMixingPatterns() {
+        return pneumaticcraftFluidMixer() || pneumaticcraftPressureMatrix();
+    }
+
+    public static boolean pneumaticcraftThermoPlantPatterns() {
+        return pneumaticcraftThermoPlant() || pneumaticcraftMatrixThermoPlant();
+    }
+
+    public static boolean pneumaticcraftMatrixThermoPlant() {
+        return pneumaticcraftPressureMatrix() && PNC_MATRIX_THERMO_PLANT.get();
+    }
+
+    public static boolean pneumaticcraftMatrixThermoPlantUsesHeat() {
+        return SPEC.isLoaded() ? PNC_MATRIX_THERMO_HEAT.get() : PNC_MATRIX_THERMO_HEAT.getDefault();
+    }
+
+    public static boolean pneumaticcraftMatrixMixerRecipeTime() {
+        return SPEC.isLoaded() ? PNC_MATRIX_MIXER_TIME.get() : PNC_MATRIX_MIXER_TIME.getDefault();
+    }
+
+    public static boolean pneumaticcraftMatrixEtchingUsesHeat() {
+        return SPEC.isLoaded() ? PNC_MATRIX_ETCHING_HEAT.get() : PNC_MATRIX_ETCHING_HEAT.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixEtchingSlots() {
+        return SPEC.isLoaded() ? PNC_MATRIX_ETCHING_SLOTS.get() : PNC_MATRIX_ETCHING_SLOTS.getDefault();
+    }
+
+    public static boolean pneumaticcraftMatrixAutoRequest() {
+        return pneumaticcraftOverride() && PNC_MATRIX_AUTO_REQUEST.get();
+    }
+
+    public static int pneumaticcraftMatrixCraftTicks() {
+        return SPEC.isLoaded() ? PNC_MATRIX_CRAFT_TICKS.get() : PNC_MATRIX_CRAFT_TICKS.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixAirCostPercent() {
+        return SPEC.isLoaded() ? PNC_MATRIX_AIR_COST.get() : PNC_MATRIX_AIR_COST.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixChamberAir() {
+        return SPEC.isLoaded() ? PNC_MATRIX_CHAMBER_AIR.get() : PNC_MATRIX_CHAMBER_AIR.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixPcbAir() {
+        return SPEC.isLoaded() ? PNC_MATRIX_PCB_AIR.get() : PNC_MATRIX_PCB_AIR.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixUvExposure() {
+        return SPEC.isLoaded() ? PNC_MATRIX_UV_EXPOSURE.get() : PNC_MATRIX_UV_EXPOSURE.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixTankCapacity() {
+        return SPEC.isLoaded() ? PNC_MATRIX_TANK_CAPACITY.get() : PNC_MATRIX_TANK_CAPACITY.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixMeDrain() {
+        return SPEC.isLoaded() ? PNC_MATRIX_ME_DRAIN.get() : PNC_MATRIX_ME_DRAIN.getDefault();
+    }
+
+    public static int pneumaticcraftMatrixIdleMeDrain() {
+        return clampedIdle(PNC_MATRIX_IDLE_ME_DRAIN, pneumaticcraftMatrixMeDrain());
+    }
+
+    public static int pneumaticcraftMatrixChannels() {
+        return SPEC.isLoaded() ? PNC_MATRIX_CHANNELS.get() : PNC_MATRIX_CHANNELS.getDefault();
     }
 
     public static boolean oritechOverride() {

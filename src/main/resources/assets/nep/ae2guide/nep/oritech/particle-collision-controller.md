@@ -6,7 +6,6 @@ navigation:
   position: 20
 item_ids:
   - nep:particle_collision_controller
-  - nep:accelerator_linker
 ---
 # <Color id="gold">Particle Collision Controller</Color>
 
@@ -31,11 +30,12 @@ item_ids:
 <ItemImage id="minecraft:air" scale="0.25"/>
 
 * Build the ring the way Oritech's own guide describes: guide rings, powered motors, and two <ItemLink id="oritech:accelerator_controller"/>s feeding particles into **the same ring**.
-* Take an <ItemLink id="nep:accelerator_linker"/> and use it on the two Accelerator Controllers. The first one you link launches the fast particle, the second one the slow particle. Using it on a linked controller again un-links it.
+* Use a <ItemLink id="nep:linker"/> on the Particle Collision Controller to set it up for Particle Collision, then use it on the two Accelerator Controllers. The first one you link launches the fast particle, the second one the slow particle. Using it on a linked controller again un-links it.
 * Use the linker on the Particle Collision Controller to sync. Both Accelerator Controllers must be within <nep:ConfigValue name="particleCollisionControllerLinkRange"/> blocks of it. Sneak and use it on the Controller to drop its links.
+* Look at a linked Controller, or use it, to see its links. Green lines run to inputs, red lines to outputs and yellow lines to everything else.
 * Put a Pattern Provider against the Controller and fill it with <ItemLink id="nep:particle_collision_pattern"/>s. The Controller is an ME machine: it joins the network through its own grid connection and returns finished items to the Provider on its own.
 
-<Recipe id="nep:accelerator_linker"/>
+<Recipe id="nep:linker"/>
 
 <ItemImage id="minecraft:air" scale="0.5"/>
 
