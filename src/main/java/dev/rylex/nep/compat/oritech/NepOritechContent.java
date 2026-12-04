@@ -7,6 +7,7 @@ import dev.rylex.nep.NepCreativeTabs;
 import dev.rylex.nep.decoder.DecoderContent;
 import dev.rylex.nep.decoder.DecoderModule;
 import dev.rylex.nep.decoder.EncodingModuleItem;
+import dev.rylex.nep.linker.LinkProfiles;
 import dev.rylex.nep.machine.MatrixStatus;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -88,9 +89,6 @@ final class NepOritechContent {
             () -> IMenuTypeExtension.create((windowId, inventory, buffer) ->
                     new ParticleCollisionMatrixMenu(windowId, inventory, buffer.readBlockPos())));
 
-    static final DeferredItem<AcceleratorLinkerItem> LINKER =
-            ITEMS.registerItem("accelerator_linker", AcceleratorLinkerItem::new, props -> props.stacksTo(1));
-
     static final DeferredHolder<DataComponentType<?>, DataComponentType<List<BlockPos>>> LINKER_ACCELERATORS =
             COMPONENTS.registerComponentType(
                     "linker_accelerators", builder -> builder.persistent(BlockPos.CODEC.listOf())
@@ -107,7 +105,7 @@ final class NepOritechContent {
         NepConfigGates.register(MATRIX_ITEM, NepConfig::oritechParticleCollisionMatrix);
         NepConfigGates.register(CORE, NepConfig::oritechParticleCollisionMatrix);
         NepConfigGates.register(CONTROLLER_ITEM, NepConfig::oritechParticleCollisionController);
-        NepConfigGates.register(LINKER, NepConfig::oritechParticleCollisionController);
+        LinkProfiles.register(AcceleratorLinkProfile.INSTANCE);
     }
 
     private static void onRegisterTooltipAppenders(RegisterTooltipAppendersEvent event) {
@@ -115,8 +113,6 @@ final class NepOritechContent {
             if (stack.is(MATRIX_ITEM.get())) {
                 tooltip.accept(Component.translatable("tooltip.nep.particle_collision_matrix")
                         .withStyle(ChatFormatting.GRAY));
-            } else if (stack.is(LINKER.get())) {
-                AcceleratorLinkerItem.appendTooltip(stack, tooltip);
             }
         });
     }
@@ -126,7 +122,6 @@ final class NepOritechContent {
             event.accept(CORE.get());
             event.accept(MATRIX_ITEM.get());
             event.accept(CONTROLLER_ITEM.get());
-            event.accept(LINKER.get());
         }
     }
 }

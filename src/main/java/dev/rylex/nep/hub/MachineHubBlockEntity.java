@@ -6,6 +6,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import com.mojang.serialization.Codec;
 import dev.rylex.nep.NepConfig;
+import dev.rylex.nep.linker.LinkedController;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,8 +16,13 @@ import java.util.Set;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.MenuProvider;
@@ -24,6 +30,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -38,7 +45,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
-public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
+public class MachineHubBlockEntity extends BlockEntity implements MenuProvider, LinkedController {
 
     private static final Codec<List<HubLink>> LINKS_CODEC = HubLink.CODEC.listOf();
     private static final String LINKS_KEY = "links";
@@ -77,6 +84,21 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
 
     public List<HubLink> links() {
         return List.copyOf(links);
+    }
+
+    @Override
+    public List<Line> linkLines() {
+        return links.stream()
+                .map(link -> new Line(link.pos(), role(link.role())))
+                .toList();
+    }
+
+    private static Role role(HubRole role) {
+        return switch (role) {
+            case INPUT -> Role.INPUT;
+            case OUTPUT -> Role.OUTPUT;
+            case BOTH -> Role.OTHER;
+        };
     }
 
     public boolean routing() {
@@ -282,6 +304,9 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
         links.addAll(updated);
         forgetUnlinkedCaches();
         setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
         int after = node.channelDemand();
         if (before == after) {
             return;
@@ -335,6 +360,17 @@ public class MachineHubBlockEntity extends BlockEntity implements MenuProvider {
         super.saveAdditional(output);
         node.save(output);
         output.store(LINKS_KEY, LINKS_CODEC, List.copyOf(links));
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

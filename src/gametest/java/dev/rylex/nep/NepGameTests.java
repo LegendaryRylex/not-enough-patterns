@@ -21,6 +21,7 @@ import dev.rylex.nep.decoder.PatternDecoderGameTest;
 import dev.rylex.nep.hub.ChannelModeGameTest;
 import dev.rylex.nep.hub.MachineHubGameTest;
 import dev.rylex.nep.hub.MachineHubScanGameTest;
+import dev.rylex.nep.linker.LinkerMigrationGameTest;
 import dev.rylex.nep.machine.PushingCpuMixinGameTest;
 import dev.rylex.nep.pattern.PatternEncodingMixinGameTest;
 import dev.rylex.nep.pattern.ProcessingPatternConversionGameTest;
@@ -78,6 +79,8 @@ public final class NepGameTests {
                 new Batch(event, "nep_machine_hub_scan", SMALL),
                 new Batch(event, "nep_machine_hub_wide", LARGE),
                 new Batch(event, "nep_machine_hub_rules", SMALL));
+        LinkerMigrationGameTest.register(new Batch(event, "nep_linker", SMALL));
+        StandaloneImportCardAliasGameTest.register(new Batch(event, "nep_standalone_card_alias", SMALL));
         ChannelModeGameTest.register(new Batch(event, "nep_channel_modes", SMALL));
         PatternDecoderGameTest.register(new Batch(event, "nep_pattern_decoder", SMALL));
         ThunderboltChannelGameTest.register(new Batch(event, "nep_thunderbolt_channels", LARGE));

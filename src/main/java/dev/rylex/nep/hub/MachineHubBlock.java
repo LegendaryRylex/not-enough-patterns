@@ -1,5 +1,6 @@
 package dev.rylex.nep.hub;
 
+import dev.rylex.nep.linker.LinkerItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +53,7 @@ public class MachineHubBlock extends Block implements EntityBlock {
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        return stack.getItem() instanceof HubLinkerItem
+        return stack.getItem() instanceof LinkerItem
                 ? InteractionResult.SUCCESS
                 : InteractionResult.TRY_WITH_EMPTY_HAND;
     }

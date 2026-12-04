@@ -26,7 +26,7 @@ Full EMI support is postponed until NEP's full 1.0 release, until then I'll be a
 ## Added Content
 
 *   **Import Card** — Allows a pattern provider to collect its own results, tracked per pattern and per side, so it never takes anything that it shouldn't. Also fits the pattern providers from Advanced AE, ExtendedAE, and MEGA Cells.
-*   **Machine Hub** — Presents several separate inventories to a pattern provider as one so a multiblock machine can push items and fluids to individual blocks at once. Targets can be linked with the Hub Linker or found by the Hub's own scan.
+*   **Machine Hub** — Presents several separate inventories to a pattern provider as one so a multiblock machine can push items and fluids to individual blocks at once. Targets can be linked with the Linker or found by the Hub's own scan.
 *   **Controllers** — Manages a whole multi-step or multi-block process under one single block, moving items to where they need to go, then back into your system once the craft is finished.
 *   **Matrices** — One-block late-game solutions that replace an entire multiblock process line, like Create's Sequenced Assembly.
 

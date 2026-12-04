@@ -9,7 +9,9 @@ import dev.rylex.nep.pattern.EnchantingPattern;
 import dev.rylex.nep.pattern.InfusionPattern;
 import dev.rylex.nep.pattern.ParticleCollisionPattern;
 import dev.rylex.nep.pattern.RitualPattern;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -38,5 +40,13 @@ public final class NepItems {
     public static final DeferredItem<Item> IMPORT_CARD =
             ITEMS.registerItem("import_card", Upgrades::createUpgradeCardItem);
 
+    public static final Identifier STANDALONE_IMPORT_CARD_ID =
+            Identifier.fromNamespaceAndPath("ae2importcard", "import_card");
+
     public static final DeferredItem<Item> MATRIX_CIRCUITRY = ITEMS.registerSimpleItem("matrix_circuitry");
+
+    public static void register(IEventBus modBus) {
+        ITEMS.addAlias(STANDALONE_IMPORT_CARD_ID, IMPORT_CARD.getId());
+        ITEMS.register(modBus);
+    }
 }

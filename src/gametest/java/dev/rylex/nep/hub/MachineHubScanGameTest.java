@@ -219,8 +219,7 @@ public final class MachineHubScanGameTest {
 
             helper.assertTrue(
                     hub.links().isEmpty(),
-                    "a link-blacklisted block was linked anyway, so the Hub Linker path around the scan is not"
-                            + " gated");
+                    "a link-blacklisted block was linked anyway, so the Linker path around the scan is not gated");
         } finally {
             restore.undo();
         }

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nep:item/hub_linker"
+    "layer0": "nep:item/linker"
   }
 }

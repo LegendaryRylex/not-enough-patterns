@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nep:item/accelerator_linker"
+    "layer0": "nep:item/linker_accelerator"
   }
 }

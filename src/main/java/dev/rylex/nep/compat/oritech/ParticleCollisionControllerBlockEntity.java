@@ -9,6 +9,7 @@ import dev.rylex.nep.Nep;
 import dev.rylex.nep.NepConfig;
 import dev.rylex.nep.compat.oritech.ParticleCollisionControllerBlock.ControllerStatus;
 import dev.rylex.nep.compat.oritech.oritechthings.OritechThingsCompat;
+import dev.rylex.nep.linker.LinkedController;
 import dev.rylex.nep.machine.BufferedMatrixBlockEntity;
 import dev.rylex.nep.machine.DemandTally;
 import dev.rylex.nep.machine.MachineItemView;
@@ -50,7 +51,7 @@ import rearth.oritech.block.entity.accelerator.AcceleratorParticleLogic;
 import rearth.oritech.block.entity.accelerator.ParticleAcceleratorBlockEntity;
 import rearth.oritech.init.recipes.OritechRecipe;
 
-public class ParticleCollisionControllerBlockEntity extends BufferedMatrixBlockEntity {
+public class ParticleCollisionControllerBlockEntity extends BufferedMatrixBlockEntity implements LinkedController {
 
     static final int INPUT_SLOTS = 27;
     static final int OUTPUT_SLOTS = 9;
@@ -865,6 +866,11 @@ public class ParticleCollisionControllerBlockEntity extends BufferedMatrixBlockE
 
     List<BlockPos> links() {
         return List.copyOf(links);
+    }
+
+    @Override
+    public List<Line> linkLines() {
+        return links.stream().map(link -> new Line(link, Role.OTHER)).toList();
     }
 
     @Override

@@ -30,7 +30,6 @@ class ItemModelsTest {
             "oritech_encoding_module",
             "particle_collision_matrix",
             "particle_collision_controller",
-            "accelerator_linker",
             "particle_collision_core",
             "occultism_encoding_module",
             "spirit_provider",
